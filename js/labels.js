@@ -32,7 +32,7 @@
   const FORM = new Map();
   ["cartridge", "coil", "part"].forEach((f) => W[f].forEach((w, i) => FORM.set(w, { f, i })));
 
-  /* ================= ВЫБОР ПОЛЬЗОВАТЕЛЯ (живёт отдельно от базы) ================= */
+  /* ================= ВЫБОР ПОЛЬЗОВАТЕЛЯ ================= */
   let OVR = { byId: {}, byName: {} };
   try {
     const raw = localStorage.getItem(OVR_KEY);
@@ -62,7 +62,6 @@
     if (/картр|cartridge/.test(t)) return "cartridge";
     return COIL_NAME.test(n) ? "coil" : "cartridge";
   }
-
   function autoWith(d, map) {
     const rel = (d.coils || []).map((id) => map.get(id)).filter(Boolean);
     if (rel.length) {
@@ -81,7 +80,6 @@
     if (d.supportSrc === "user" && (d.support === "coil" || d.support === "cartridge")) return d.support;
     return autoSupport(d);
   }
-
   function split(d) {
     const rel = (d && d.coils ? d.coils : []).map((id) => byId.get(id)).filter(Boolean);
     let cartridge = 0, coil = 0;
@@ -111,9 +109,8 @@
     document.querySelectorAll("[data-pt-kind]").forEach((n) => { n.removeAttribute("data-pt-kind"); n.removeAttribute("data-pt-rev"); });
   }
 
-  /* ================= ЗАПИСЬ: вшиваем выбор в момент сохранения ================= */
-  let prevIds = new Set();
-  let pendingNew = null;
+  /* ================= ЗАПИСЬ ================= */
+  let prevIds = new Set(), pendingNew = null;
 
   function stamp(data) {
     if (!data || !Array.isArray(data.devices)) return data;
@@ -153,15 +150,13 @@
   };
 
   function commit(kind) {
-    const d = currentDevice();
-    const idn = identity();
+    const d = currentDevice(), idn = identity();
     if (d && d.id) OVR.byId[d.id] = kind;
     if (idn.name) OVR.byName[idn.name] = kind;
     if (!d) pendingNew = kind;
     saveOvr();
     const fresh = read();
     if (fresh && Array.isArray(fresh.devices)) {
-      try { nativeSet(DB_KEY, JSON.stringify(stamp(fresh))); } catch {}
       try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {}
     }
     rebuild();
@@ -211,8 +206,7 @@
   function fieldVal(re) {
     const form = $("deviceForm");
     if (!form) return "";
-    const list = form.querySelectorAll("input,select,textarea");
-    for (const el of list) {
+    for (const el of form.querySelectorAll("input,select,textarea")) {
       const tag = (el.id || "") + " " + (el.name || "");
       if (re.test(tag) && !/coil|part|resist/i.test(tag)) return String(el.value || "").trim();
     }
@@ -238,11 +232,7 @@
     [...grid.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === picked)));
     const d = currentDevice(), s = split(d);
     const live = $("ptLive");
-    if (live) {
-      live.textContent = d
-        ? (s.total ? `Сейчас: ${summary(d)}` : "Совместимость пока не заполнена")
-        : `Будет написано: «5 ${word(5, picked)}»`;
-    }
+    if (live) live.textContent = d ? (s.total ? `Сейчас: ${summary(d)}` : "Совместимость пока не заполнена") : `Будет написано: «5 ${word(5, picked)}»`;
     const sm = $("ptSample");
     if (sm) sm.innerHTML = [1, 2, 5, 11, 21].map((n) => `<span>${count(n, picked)}</span>`).join("");
     let c = 0, k = 0;
@@ -251,7 +241,6 @@
     if (i1) i1.textContent = c;
     if (i2) i2.textContent = k;
   }
-
   function adopt() {
     const d = currentDevice();
     picked = d ? supportOf(d) : (MOD_TYPE.test(norm($("dType") ? $("dType").value : "")) ? "coil" : "cartridge");
@@ -297,16 +286,14 @@
       picked = d ? autoSupport(d) : (MOD_TYPE.test(norm($("dType") ? $("dType").value : "")) ? "coil" : "cartridge");
       sticky = true; paint(); commit(picked);
     });
-
     if (checks) checks.addEventListener("change", () => paint());
     if ($("deviceSelect")) $("deviceSelect").addEventListener("change", () => setTimeout(() => { rebuild(); adopt(); passAll(); }, 0));
     form.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (b && /новое|новый|создать|очистить/i.test(b.textContent || "")) setTimeout(() => { sticky = false; adopt(); }, 40);
     });
-
     form.addEventListener("submit", () => {
-      prevIds = new Set((read()?.devices || []).map((d) => d.id));
+      prevIds = new Set(((read() || {}).devices || []).map((d) => d.id));
       if (sticky && !currentDevice()) pendingNew = picked;
       const d = currentDevice();
       if (sticky && d) { OVR.byId[d.id] = picked; saveOvr(); }
@@ -316,16 +303,18 @@
     rebuild(); adopt();
   }
 
-  /* ================= ТОЧЕЧНАЯ ПРАВКА ГОТОВЫХ ФРАЗ ================= */
+  /* ================= ПРАВКА ГОТОВЫХ ФРАЗ ================= */
   const KEEP = "#ptField,.pt-field,.checks,.answers,.answer,#coilChecks,#deviceSelect,#btRoot,[data-vh-keep],.mini-title,.title,.bt-ctitle";
-  const PROSE = ".question,.explain,.mistake,.info-panel,.compat-block,.spec,.stage,.panel,.notice,.card-body,.mini-body";
-  const HEAD = new Set(["совместимые картриджи", "совместимые испарители", "совместимые расходники", "совместимые картриджи / испарители", "совместимые картриджи/испарители", "подходящие картриджи / испарители", "подходящие картриджи/испарители", "подходящие картриджи", "подходящие испарители"]);
-  const BARE = new Set(["картриджи", "испарители", "расходники", "картриджей", "испарителей", "расходников"]);
-  const PLACE = new Set(["поиск картриджа", "поиск испарителя", "поиск расходника"]);
+  const PROSE = ".question,.explain,.mistake,.info-panel,.compat-block,.spec,.stage,.panel,.notice,.card-body,.mini-body,.subhead";
+  const NOUN = "(?:картридж[а-яё]*|испарител[а-яё]*|расходник[а-яё]*)";
+  const SEP = "(?:\\s*(?:и|\\/|\\||·|\\+|,)\\s*)";
+  const RE_HEAD = new RegExp("^(совместимые|подходящие)\\s+" + NOUN + "(?:" + SEP + NOUN + ")?\\s*:?\\s*(\\d+)?\\s*$", "i");
   const RE_COUNT = /^(\d+)\s+(картридж[а-яё]*|испарител[а-яё]*|расходник[а-яё]*)$/i;
   const RE_WORD = /(^|[^а-яёa-z0-9])(картридж(?:ами|ах|ам|ей|ом|а|у|е|и)?|испарител(?:ями|ях|ям|ей|ем|я|ю|е|и|ь)?|расходник(?:ами|ах|ам|ов|ом|а|у|е|и)?|КАРТР\.|ИСПАР\.|РАСХОД\.)(?![а-яёa-z0-9])/gi;
   const RE_NUM = /(\d+)([ \u00A0]+)([а-яё]+)/gi;
-  const RE_DUP = /([а-яё]+)(\s*\/\s*)([а-яё]+)/gi;
+  const RE_DUP = new RegExp("([а-яё]+)(" + SEP + ")([а-яё]+)", "gi");
+  const BARE = new Set(["картриджи", "испарители", "расходники", "картриджей", "испарителей", "расходников"]);
+  const PLACE = new Set(["поиск картриджа", "поиск испарителя", "поиск расходника"]);
   const HAS = /картр|испар|расход/i;
 
   const matchCache = new Map();
@@ -370,10 +359,8 @@
     const hit = FORM.get(low);
     return hit ? (W[kind] || W.part)[hit.i] : null;
   }
-  function polish(s, kind) {
-    let out = s.replace(RE_WORD, (m, pre, w) => { const t = targetForm(w, kind); return t ? pre + caseLike(w, t) : m; });
-    out = out.replace(RE_NUM, (m, n, gap, w) => FORM.get(w.toLowerCase()) ? n + gap + caseLike(w, word(n, kind)) : m);
-    let prev, guard = 0;
+  function collapse(s) {
+    let out = s, prev, guard = 0;
     do {
       prev = out;
       out = out.replace(RE_DUP, (m, a, sep, b) => {
@@ -381,9 +368,15 @@
         return fa && fb && fa.f === fb.f ? a : m;
       });
       guard++;
-    } while (out !== prev && guard < 3);
+    } while (out !== prev && guard < 4);
     return out;
   }
+  function polish(s, kind) {
+    let out = s.replace(RE_WORD, (m, pre, w) => { const t = targetForm(w, kind); return t ? pre + caseLike(w, t) : m; });
+    out = out.replace(RE_NUM, (m, n, gap, w) => FORM.get(w.toLowerCase()) ? n + gap + caseLike(w, word(n, kind)) : m);
+    return collapse(out);
+  }
+
   function fixText(node) {
     const p = node.parentElement;
     if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|CODE|INPUT|SELECT)$/.test(p.tagName)) return;
@@ -392,15 +385,23 @@
     if (!raw || !HAS.test(raw)) return;
     const t = raw.trim(), kind = ctxKind(p);
     let out = null;
-    if (t.length <= 64) {
-      const low = t.toLowerCase().replace(/[:…\.]+$/g, "").trim();
-      if (HEAD.has(low)) out = caseLike(t, (low.startsWith("подходящие") ? "Подходящие " : "Совместимые ") + nomPl(kind)) + (t.endsWith(":") ? ":" : "");
-      else if (BARE.has(low)) out = caseLike(t, /[йв]$/.test(low) ? genPl(kind) : nomPl(kind));
-      else { const m = RE_COUNT.exec(t); if (m) out = caseLike(t, count(m[1], kind)); }
+
+    if (t.length <= 80) {
+      const h = RE_HEAD.exec(t);
+      if (h) {
+        const lead = h[1].toLowerCase() === "подходящие" ? "Подходящие " : "Совместимые ";
+        out = caseLike(t, lead + nomPl(kind)) + (t.endsWith(":") ? ":" : "") + (h[2] ? " " + h[2] : "");
+      } else {
+        const low = t.toLowerCase().replace(/[:…\.]+$/g, "").trim();
+        if (BARE.has(low)) out = caseLike(t, /[йв]$/.test(low) ? genPl(kind) : nomPl(kind));
+        else { const m = RE_COUNT.exec(t); if (m) out = caseLike(t, count(m[1], kind)); }
+      }
     }
     if (out === null && p.closest && p.closest(PROSE)) out = polish(raw, kind);
+    if (out === null) { const c = collapse(raw); if (c !== raw) out = c; }
     if (out !== null && out !== raw) node.nodeValue = out;
   }
+
   function fixAttrs(el) {
     if (!el || el.nodeType !== 1 || (el.closest && el.closest("#ptField,.pt-field"))) return;
     const v = el.getAttribute("placeholder");
