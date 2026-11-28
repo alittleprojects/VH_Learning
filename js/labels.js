@@ -7,6 +7,9 @@
   const $ = (id) => document.getElementById(id);
   const norm = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 
+  /* зоны, где текст обязан остаться дословным */
+  const KEEP = "#lbField,.lb-field,.checks,.answers,.answer,#coilChecks,#deviceSelect,[data-vh-keep]";
+
   /* ================= СЛОВАРЬ ================= */
   const WORDS = {
     cartridge: ["картридж", "картриджа", "картриджу", "картриджем", "картридже", "картриджи", "картриджей", "картриджам", "картриджами", "картриджах"],
@@ -22,7 +25,6 @@
   const IDX_COIL = { "ями": 8, "ях": 9, "ям": 7, "ей": 6, "ем": 3, "я": 1, "ю": 2, "е": 4, "и": 5, "ь": 0 };
   const IDX_MIX = { "ами": 8, "ах": 9, "ам": 7, "ов": 6, "ом": 3, "а": 1, "у": 2, "е": 4, "и": 5 };
 
-  /* \b в JS не работает с кириллицей — границы задаём вручную */
   const NOT_LETTER = "(^|[^а-яёa-z0-9])";
   const NO_TAIL = "(?![а-яёa-z0-9])";
   const RE_CART = new RegExp(NOT_LETTER + "картридж(ами|ах|ам|ей|ом|а|у|е|и)?" + NO_TAIL, "gi");
@@ -56,7 +58,6 @@
     });
   }
 
-  /* согласование с числительным внутри одного узла */
   function agree(text, kind) {
     return text.replace(RE_NUM_WORD, (m, num, gap, word) => {
       const hit = FORM_OF.get(word.toLowerCase());
@@ -77,7 +78,6 @@
     return agree(s, kind);
   }
 
-  /* число может лежать в соседнем узле: <b>4</b> испарителей */
   function tailNumber(node) {
     const grab = (n) => {
       if (!n) return null;
@@ -232,7 +232,7 @@
     return best;
   }
 
-  const BOX = ".bt-card,.bt-row,.bt-tile,.bt-bhero,.mini-card,.card,.question,.explain,.mistake,.spec,.checks label,.info-panel,.stage,.compat,.cl-panel,.panel";
+  const BOX = ".bt-card,.bt-row,.bt-tile,.bt-bhero,.mini-card,.card,.question,.explain,.mistake,.spec,.info-panel,.stage,.compat,.cl-panel,.panel";
 
   function kindFor(el) {
     if (itemCtx) return itemCtx;
@@ -269,9 +269,13 @@
   const SKIP = /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|NOSCRIPT|CODE)$/;
   let busy = false, queued = new Set(), rafId = 0;
 
+  function guarded(p) {
+    return !p || SKIP.test(p.tagName) || p.isContentEditable || (p.closest && p.closest(KEEP));
+  }
+
   function fixNode(node) {
     const p = node.parentElement;
-    if (!p || SKIP.test(p.tagName) || p.isContentEditable) return;
+    if (guarded(p)) return;
     const raw = node.nodeValue;
     if (!raw || raw.length < 3 || !/картр|испар|расход/i.test(raw)) return;
     const kind = kindFor(p);
@@ -284,10 +288,10 @@
     if (!root) return;
     if (root.nodeType === 3) return fixNode(root);
     if (root.nodeType !== 1 || SKIP.test(root.tagName)) return;
+    if (root.closest && root.closest(KEEP)) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
-        const p = n.parentElement;
-        if (!p || SKIP.test(p.tagName) || p.isContentEditable) return NodeFilter.FILTER_REJECT;
+        if (guarded(n.parentElement)) return NodeFilter.FILTER_REJECT;
         return /картр|испар|расход/i.test(n.nodeValue || "") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
       }
     });
@@ -406,6 +410,7 @@
     const box = document.createElement("div");
     box.id = "lbField";
     box.className = "lb-field";
+    box.setAttribute("data-vh-keep", "1");
     box.innerHTML = `
       <div class="lb-top">
         <span class="lb-l">Что использует устройство</span>
@@ -422,6 +427,7 @@
       <div class="lb-sample" id="lbSample"></div>`;
 
     const checks = $("coilChecks");
+    if (checks) checks.setAttribute("data-vh-keep", "1");
     const anchor = checks ? (checks.closest("label") || checks.parentElement) : form.querySelector(".form-actions");
     if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor);
     else form.appendChild(box);
