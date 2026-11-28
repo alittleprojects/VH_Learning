@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T20:18:58.090Z",
+    "updatedAt": "2026-11-28T21:24:06.984Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -508,26 +508,6 @@ window.CATALOG_DATA = {
       "supportSrc": "auto"
     },
     {
-      "id": "dev-xros-pro",
-      "brand": "Vaporesso",
-      "model": "XROS Pro 2",
-      "type": "POD",
-      "price": 2690,
-      "description": "Будет потом",
-      "popular": true,
-      "image": "images/devices/xros_pro_2.jpg",
-      "coils": [
-        "xros-04",
-        "xros-06",
-        "xros-08",
-        "xros-10",
-        "xros-12",
-        "coil-1794770397313-046f7"
-      ],
-      "support": "cartridge",
-      "supportSrc": "auto"
-    },
-    {
       "id": "dev-luxe-q2-se",
       "brand": "Vaporesso",
       "model": "Luxe Q2 SE",
@@ -539,72 +519,6 @@ window.CATALOG_DATA = {
       "coils": [
         "luxe-q-08",
         "luxe-q-12"
-      ],
-      "support": "cartridge",
-      "supportSrc": "auto"
-    },
-    {
-      "id": "dev-luxe-xr-max",
-      "brand": "Vaporesso",
-      "model": "Luxe XR Max",
-      "type": "Pod-Mod",
-      "price": 2790,
-      "description": "Pod-Mod с регулировкой мощности. Для свободной затяжки.",
-      "popular": false,
-      "image": "",
-      "coils": [
-        "gtx-03",
-        "gtx-06"
-      ],
-      "support": "coil",
-      "supportSrc": "auto"
-    },
-    {
-      "id": "dev-drag-s2",
-      "brand": "VOOPOO",
-      "model": "Drag S2",
-      "type": "Pod-Mod",
-      "price": 2490,
-      "description": "Новая платформа PnP-X. ВНИМАНИЕ: старые PnP-испарители НЕ подходят!",
-      "popular": false,
-      "image": "",
-      "coils": [
-        "pnp-x-03"
-      ],
-      "support": "coil",
-      "supportSrc": "auto"
-    },
-    {
-      "id": "dev-vthru-pro",
-      "brand": "VOOPOO",
-      "model": "V.Thru Pro",
-      "type": "POD",
-      "price": 1590,
-      "description": "Компактный POD с верхней заправкой.",
-      "popular": false,
-      "image": "",
-      "coils": [
-        "vthru-07",
-        "vthru-12",
-        "coil-1795892716780-cf8c5"
-      ],
-      "support": "cartridge",
-      "supportSrc": "auto"
-    },
-    {
-      "id": "dev-vmate-e",
-      "brand": "VOOPOO",
-      "model": "Vmate i3",
-      "type": "POD",
-      "price": 1690,
-      "description": "",
-      "popular": false,
-      "image": "images/devices/VooPoo/Vmate_i3-converted.webp",
-      "coils": [
-        "vthru-07",
-        "vthru-12",
-        "coil-1795029965989-611b2",
-        "coil-1795892716780-cf8c5"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -679,22 +593,6 @@ window.CATALOG_DATA = {
       "supportSrc": "auto"
     },
     {
-      "id": "dev-pasito-2",
-      "brand": "Smoant",
-      "model": "Pasito II",
-      "type": "Pod-Mod",
-      "price": 2490,
-      "description": "Pod-Mod с RBA-базой. Для продвинутых.",
-      "popular": false,
-      "image": "",
-      "coils": [
-        "smoant-pasito-06",
-        "smoant-pasito-10"
-      ],
-      "support": "coil",
-      "supportSrc": "auto"
-    },
-    {
       "id": "dev-pasito-mini",
       "brand": "Smoant",
       "model": "Pasito Mini",
@@ -743,46 +641,6 @@ window.CATALOG_DATA = {
       "supportSrc": "auto"
     },
     {
-      "id": "dev-1794861292184-1029f",
-      "brand": "Vaporesso",
-      "model": "XROS 6",
-      "type": "POD",
-      "price": 2890,
-      "description": "",
-      "popular": true,
-      "image": "images/devices/xros 6.png",
-      "coils": [
-        "xros-10",
-        "xros-12",
-        "xros-08",
-        "coil-1794770397313-046f7",
-        "xros-06",
-        "xros-04"
-      ],
-      "support": "cartridge",
-      "supportSrc": "auto"
-    },
-    {
-      "id": "dev-1794861344127-f2a90",
-      "brand": "Vaporesso",
-      "model": "XROS 6 mini",
-      "type": "POD",
-      "price": 2190,
-      "description": "",
-      "popular": false,
-      "image": "images/devices/xros6m.png",
-      "coils": [
-        "xros-04",
-        "xros-06",
-        "coil-1794770397313-046f7",
-        "xros-08",
-        "xros-10",
-        "xros-12"
-      ],
-      "support": "cartridge",
-      "supportSrc": "auto"
-    },
-    {
       "id": "dev-1794861375520-18335",
       "brand": "Vaporesso",
       "model": "Armour G",
@@ -825,7 +683,7 @@ window.CATALOG_DATA = {
     {
       "id": "dev-1794943836968-fe1b5",
       "brand": "GeekVape",
-      "model": "H45/Hero2",
+      "model": "H45/Aegis Hero 2",
       "type": "Pod-Mod",
       "price": 0,
       "description": "",
@@ -876,25 +734,6 @@ window.CATALOG_DATA = {
         "xros-08",
         "xros-10",
         "xros-12"
-      ],
-      "support": "cartridge",
-      "supportSrc": "auto"
-    },
-    {
-      "id": "dev-1794944624309-b8603",
-      "brand": "Vaporesso",
-      "model": "XROS 3",
-      "type": "POD",
-      "price": 0,
-      "description": "",
-      "popular": false,
-      "image": "images/devices/xros3.png",
-      "coils": [
-        "xros-12",
-        "xros-10",
-        "xros-08",
-        "coil-1794770397313-046f7",
-        "xros-06"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1402,7 +1241,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/drag_e60.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1415,7 +1254,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/drag_h80s.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1428,7 +1267,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/drag_h40.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1709,6 +1548,187 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897265493-5a331",
+      "brand": "VOOPOO",
+      "model": "Argus G2 Mini",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/VooPoo/argus_g2_mini.webp",
+      "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897283786-e8afa",
+      "brand": "VOOPOO",
+      "model": "Argus G3",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897299819-c0600",
+      "brand": "VOOPOO",
+      "model": "Argus Pod",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897442889-4478d",
+      "brand": "VOOPOO",
+      "model": "Vmate i3",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/VooPoo/Vmate_i3-converted.webp",
+      "coils": [
+        "coil-1795029965989-611b2",
+        "vthru-07",
+        "coil-1795892716780-cf8c5",
+        "vthru-12"
+      ],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897459759-26997",
+      "brand": "VOOPOO",
+      "model": "V.Thru Pro",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "vthru-07",
+        "coil-1795892716780-cf8c5",
+        "vthru-12"
+      ],
+      "support": "coil",
+      "supportSrc": "user"
+    },
+    {
+      "id": "dev-1795897478282-89295",
+      "brand": "VOOPOO",
+      "model": "Drag S2",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "pnp-x-03"
+      ],
+      "support": "coil",
+      "supportSrc": "user"
+    },
+    {
+      "id": "dev-1795897594808-cc6c0",
+      "brand": "Vaporesso",
+      "model": "XROS 6",
+      "type": "Pod",
+      "price": 2890,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/xros 6.png",
+      "coils": [
+        "xros-04",
+        "xros-06",
+        "coil-1794770397313-046f7",
+        "xros-08",
+        "xros-10",
+        "xros-12"
+      ],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897678263-6f1e9",
+      "brand": "Vaporesso",
+      "model": "XROS Pro 2",
+      "type": "Pod",
+      "price": 2690,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/xros_pro_2.jpg",
+      "coils": [
+        "xros-04",
+        "xros-06",
+        "coil-1794770397313-046f7",
+        "xros-08",
+        "xros-10",
+        "xros-12"
+      ],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897780192-777db",
+      "brand": "Smoant",
+      "model": "Pasito II",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "coil",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897932303-621df",
+      "brand": "Vaporesso",
+      "model": "Xros 3",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/xros3.png",
+      "coils": [
+        "xros-06",
+        "coil-1794770397313-046f7",
+        "xros-08",
+        "xros-10",
+        "xros-12"
+      ],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795898019867-86e15",
+      "brand": "Vaporesso",
+      "model": "Xros 6 Mini",
+      "type": "Pod",
+      "price": 2190,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/xros6m.png",
+      "coils": [
+        "xros-04",
+        "xros-06",
+        "coil-1794770397313-046f7",
+        "xros-08",
+        "xros-10",
+        "xros-12"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     }
