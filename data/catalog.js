@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T20:00:58.753Z",
+    "updatedAt": "2026-11-28T20:01:02.473Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1005,8 +1005,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/GeekVape/Digi.png",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     },
     {
       "id": "dev-1795206160743-e2f53",
