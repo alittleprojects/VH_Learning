@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T20:02:44.184Z",
+    "updatedAt": "2026-11-28T20:02:47.853Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1574,6 +1574,19 @@ window.CATALOG_DATA = {
       "image": "",
       "coils": [],
       "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795896165783-34756",
+      "brand": "GeekVape",
+      "model": "B100 / Aegis Boost Pro 2",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "coil",
       "supportSrc": "auto"
     }
   ]
