@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T20:03:26.622Z",
+    "updatedAt": "2026-11-28T20:07:22.059Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1586,8 +1586,21 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "coil",
-      "supportSrc": "auto"
+      "support": "cartridge",
+      "supportSrc": "user"
+    },
+    {
+      "id": "dev-1795896439290-aa29b",
+      "brand": "GeekVape",
+      "model": "Wenax Q Ultra",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "cartridge",
+      "supportSrc": "user"
     }
   ]
 };
