@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T19:51:49.878Z",
+    "updatedAt": "2026-11-28T19:55:56.959Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1508,8 +1508,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     },
     {
       "id": "dev-1795894385031-4f660",
@@ -1521,8 +1521,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     },
     {
       "id": "dev-1795894408889-78d1d",
@@ -1534,8 +1534,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     },
     {
       "id": "dev-1795894442564-04cf6",
@@ -1547,8 +1547,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     },
     {
       "id": "dev-1795894476618-253bb",
@@ -1560,8 +1560,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     },
     {
       "id": "dev-1795895151634-12e3c",
@@ -1575,6 +1575,19 @@ window.CATALOG_DATA = {
       "coils": [],
       "support": "coil",
       "supportSrc": "user"
+    },
+    {
+      "id": "dev-1795895750037-2d78b",
+      "brand": "Smoant",
+      "model": "Levin PK",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
     }
   ]
 };
