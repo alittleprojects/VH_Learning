@@ -7,8 +7,9 @@
   const $ = (id) => document.getElementById(id);
   const norm = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 
-  /* зоны, где текст обязан остаться дословным */
   const KEEP = "#lbField,.lb-field,.checks,.answers,.answer,#coilChecks,#deviceSelect,[data-vh-keep]";
+  const KEEP_ATTR = "#lbField,.lb-field,[data-vh-keep-attr]";
+  const ATTRS = ["placeholder", "title", "aria-label", "alt"];
 
   /* ================= СЛОВАРЬ ================= */
   const WORDS = {
@@ -33,6 +34,8 @@
   const RE_ABBR = new RegExp(NOT_LETTER + "(КАРТР\\.|ИСПАР\\.|РАСХОД\\.)", "gi");
   const RE_NUM_WORD = /(\d+)([ \u00A0\t]+)([а-яё]+)/gi;
   const RE_LEAD_WORD = /^([ \u00A0\t]*)([а-яё]+)/i;
+  const RE_DUP = /([а-яё]+)(\s*[\/|·]\s*)([а-яё]+)/gi;
+  const HAS_WORD = /картр|испар|расход/i;
 
   function plural(n, kind) {
     const k = WORDS[kind] ? kind : "mixed";
@@ -67,6 +70,20 @@
     });
   }
 
+  function dedupe(text) {
+    let s = String(text), prev;
+    let guard = 0;
+    do {
+      prev = s;
+      s = s.replace(RE_DUP, (m, a, sep, b) => {
+        const fa = FORM_OF.get(a.toLowerCase()), fb = FORM_OF.get(b.toLowerCase());
+        return fa && fb && fa.fam === fb.fam ? a : m;
+      });
+      guard++;
+    } while (s !== prev && guard < 4);
+    return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;:])/g, "$1");
+  }
+
   function convert(text, kind) {
     if (!text || !WORDS[kind]) return text;
     let s = String(text);
@@ -75,7 +92,7 @@
     if (kind !== "cartridge") s = swap(swap(s, RE_CART, IDX_CART, target), RE_CART, IDX_CART, target);
     if (kind !== "coil") s = swap(swap(s, RE_COIL, IDX_COIL, target), RE_COIL, IDX_COIL, target);
     if (kind !== "mixed") s = swap(swap(s, RE_MIX, IDX_MIX, target), RE_MIX, IDX_MIX, target);
-    return agree(s, kind);
+    return dedupe(agree(s, kind));
   }
 
   function tailNumber(node) {
@@ -135,6 +152,7 @@
   const MOD_TYPE = /pod[ -]?mod|box|мод|kit|набор|aio|батарейн/;
 
   function coilKind(c) {
+    if (!c) return "cartridge";
     if (c.consumableSrc === "user" && (c.consumable === "coil" || c.consumable === "cartridge")) return c.consumable;
     const n = norm(c.name), t = norm(c.type);
     if (COIL_NAME.test(n) && !CART_NAME.test(n)) return "coil";
@@ -146,6 +164,7 @@
   }
 
   function deviceKind(d) {
+    if (!d) return "cartridge";
     if (d.consumableSrc === "user" && (d.consumable === "coil" || d.consumable === "cartridge")) return d.consumable;
     const rel = (d.coils || []).map((id) => byId.get(id)).filter(Boolean);
     if (rel.length) {
@@ -185,6 +204,7 @@
     computeItemCtx();
     rev++;
     textCache.clear();
+    adminMemo = { key: null, kind: null };
     document.querySelectorAll("[data-vh-kind]").forEach((n) => { n.removeAttribute("data-vh-kind"); n.removeAttribute("data-vh-rev"); });
   }
 
@@ -232,15 +252,35 @@
     return best;
   }
 
+  let adminMemo = { key: null, kind: null };
+  function adminDeviceKind() {
+    const sel = $("deviceSelect");
+    const key = (sel ? sel.value : "") + "|" + norm($("dBrand") ? $("dBrand").value : "") + "|" + norm($("dModel") ? $("dModel").value : "") + "|" + rev;
+    if (adminMemo.key === key) return adminMemo.kind;
+    const d = currentDevice();
+    adminMemo = { key, kind: d ? deviceKind(d) : null };
+    return adminMemo.kind;
+  }
+
   const BOX = ".bt-card,.bt-row,.bt-tile,.bt-bhero,.mini-card,.card,.question,.explain,.mistake,.spec,.info-panel,.stage,.compat,.cl-panel,.panel";
 
   function kindFor(el) {
     if (itemCtx) return itemCtx;
-    if (!el) return "mixed";
-    if (el.closest && el.closest("#btKind")) return "mixed";
-    if (el.closest && el.closest("#btSecHead,#btStats,#btCnt,.bt-status,#btCrumbs")) return poolKind();
+    if (!el || !el.closest) return "mixed";
 
-    const box = el.closest ? el.closest(BOX) : null;
+    if (el.closest("#coilForm")) {
+      const cs = $("coilSelect");
+      const c = cs ? byId.get(cs.value) : null;
+      if (c) return coilKind(c);
+    }
+    if (el.closest("#deviceForm")) {
+      const k = adminDeviceKind();
+      if (k) return k;
+    }
+    if (el.closest("#btKind")) return "mixed";
+    if (el.closest("#btSecHead,#btStats,#btCnt,.bt-status,#btCrumbs")) return poolKind();
+
+    const box = el.closest(BOX);
     if (box) {
       if (box.dataset.vhKind && box.dataset.vhRev === String(rev)) return box.dataset.vhKind;
       let k = null;
@@ -254,15 +294,16 @@
       if (!k) {
         const b = box.querySelector(".bt-cbrand,.brand,.mini-brand");
         const t = box.querySelector(".bt-ctitle,.title,.mini-title,.bt-rmain b");
-        k = matchText(`${b ? b.textContent : ""} ${t ? t.textContent : ""}`) || matchText(box.textContent);
+        k = matchText(`${b ? b.textContent : ""} ${t ? t.textContent : ""}`);
       }
+      if (!k) k = matchText(box.innerText || box.textContent || "");
       if (!k) k = "mixed";
       box.dataset.vhKind = k;
       box.dataset.vhRev = String(rev);
       return k;
     }
-    const holder = (el.closest && el.closest("#btBody,#catalog,#training,#admin,main")) || el.parentElement;
-    return matchText(holder && holder.textContent ? holder.textContent.slice(0, 400) : "") || "mixed";
+    const holder = el.closest("#btBody,#catalog,#training,#admin,main") || el.parentElement;
+    return matchText(holder && holder.innerText ? holder.innerText.slice(0, 400) : "") || "mixed";
   }
 
   /* ================= КОРРЕКТОР ================= */
@@ -277,22 +318,51 @@
     const p = node.parentElement;
     if (guarded(p)) return;
     const raw = node.nodeValue;
-    if (!raw || raw.length < 3 || !/картр|испар|расход/i.test(raw)) return;
+    if (!raw || raw.length < 3 || !HAS_WORD.test(raw)) return;
     const kind = kindFor(p);
     const out = convert(raw, kind);
     if (out !== raw) node.nodeValue = out;
     agreeLeading(node, kind);
   }
 
+  function fixAttrs(el) {
+    if (!el || el.nodeType !== 1 || SKIP.test(el.tagName)) return;
+    if (el.closest && el.closest(KEEP_ATTR)) return;
+    let kind = null;
+    for (const a of ATTRS) {
+      const v = el.getAttribute(a);
+      if (!v || !HAS_WORD.test(v)) continue;
+      if (kind === null) kind = kindFor(el);
+      const out = convert(v, kind);
+      if (out !== v) el.setAttribute(a, out);
+    }
+    if (el.tagName === "INPUT" && /^(button|submit|reset)$/i.test(el.type || "")) {
+      const v = el.value;
+      if (v && HAS_WORD.test(v)) {
+        if (kind === null) kind = kindFor(el);
+        const out = convert(v, kind);
+        if (out !== v) el.value = out;
+      }
+    }
+  }
+
   function walk(root) {
     if (!root) return;
     if (root.nodeType === 3) return fixNode(root);
-    if (root.nodeType !== 1 || SKIP.test(root.tagName)) return;
-    if (root.closest && root.closest(KEEP)) return;
+    if (root.nodeType !== 1 || SKIP.test(root.tagName)) {
+      if (root.nodeType === 1) fixAttrs(root);
+      return;
+    }
+    fixAttrs(root);
+    if (root.closest && root.closest(KEEP)) {
+      root.querySelectorAll("[placeholder],[title],[aria-label],[alt]").forEach(fixAttrs);
+      return;
+    }
+    root.querySelectorAll("[placeholder],[title],[aria-label],[alt]").forEach(fixAttrs);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (guarded(n.parentElement)) return NodeFilter.FILTER_REJECT;
-        return /картр|испар|расход/i.test(n.nodeValue || "") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        return HAS_WORD.test(n.nodeValue || "") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
       }
     });
     let n;
@@ -310,6 +380,7 @@
   function schedule(n) { queued.add(n); if (!rafId) rafId = requestAnimationFrame(flush); }
   function passAll() {
     document.querySelectorAll("[data-vh-kind]").forEach((n) => { n.removeAttribute("data-vh-kind"); n.removeAttribute("data-vh-rev"); });
+    adminMemo = { key: null, kind: null };
     walk(document.body);
   }
 
@@ -317,6 +388,7 @@
     if (busy) return;
     for (const m of muts) {
       if (m.type === "characterData") { schedule(m.target); continue; }
+      if (m.type === "attributes") { schedule(m.target); continue; }
       m.addedNodes && m.addedNodes.forEach((n) => schedule(n));
     }
   });
@@ -385,6 +457,7 @@
     const d = currentDevice();
     if (d) { picked = deviceKind(d); touched = d.consumableSrc === "user"; }
     else if (!touched) { picked = MOD_TYPE.test(norm($("dType") ? $("dType").value : "")) ? "coil" : "cartridge"; }
+    adminMemo = { key: null, kind: null };
     paintSeg();
   }
 
@@ -448,7 +521,7 @@
 
     if (checks) checks.addEventListener("change", () => { if (!touched) syncFromDevice(); else paintSeg(); });
     if ($("dType")) $("dType").addEventListener("change", () => { if (!touched) syncFromDevice(); });
-    if ($("deviceSelect")) $("deviceSelect").addEventListener("change", () => { touched = false; setTimeout(syncFromDevice, 0); });
+    if ($("deviceSelect")) $("deviceSelect").addEventListener("change", () => { touched = false; setTimeout(() => { syncFromDevice(); passAll(); }, 0); });
     form.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (b && /новое|новый|создать|очистить/i.test(b.textContent || "")) { touched = false; setTimeout(syncFromDevice, 30); }
@@ -485,7 +558,10 @@
     rebuild();
     buildField();
     passAll();
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    mo.observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt", "value"]
+    });
     setTimeout(passAll, 600);
     setTimeout(passAll, 2000);
   }
@@ -504,7 +580,7 @@
   window.VHLabels = {
     kindOf: (id) => { const d = db.devices.find((x) => x.id === id); return d ? deviceKind(d) : null; },
     word: (n, kind) => `${n} ${plural(n, kind)}`,
-    plural, convert, agree, rebuild: onDb,
+    plural, convert, agree, dedupe, rebuild: onDb,
     get pool() { return poolKind(); }
   };
 })();
