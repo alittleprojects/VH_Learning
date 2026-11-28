@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T20:13:39.572Z",
+    "updatedAt": "2026-11-28T20:18:58.090Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -666,7 +666,7 @@ window.CATALOG_DATA = {
     {
       "id": "dev-manto-nano",
       "brand": "Rincoe",
-      "model": "Manto Nano",
+      "model": "Manto Nano 2",
       "type": "POD",
       "price": 1190,
       "description": "Бюджетный POD.",
@@ -1683,6 +1683,32 @@ window.CATALOG_DATA = {
         "lost-ursa-10",
         "lost-ursa-08"
       ],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897023092-d9a82",
+      "brand": "Lost Vape",
+      "model": "Thelema Elite DM 45",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795897059539-9325a",
+      "brand": "Lost Vape",
+      "model": "Thelema Elite S",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
     }
