@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-24T18:47:04.561Z",
+    "updatedAt": "2026-11-28T19:12:12.260Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -13,7 +13,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 370,
       "description": "Сетчатый испаритель. Для свободной затяжки, сладкие и фруктовые жидкости.",
-      "image": "images/coils/xros_0.4.jpg"
+      "image": "images/coils/xros_0.4.jpg",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "xros-06",
@@ -23,7 +25,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 370,
       "description": "Универсальный. Подходит для MTL и полу-свободной затяжки.",
-      "image": "images/coils/xros_0.6.jpeg"
+      "image": "images/coils/xros_0.6.jpeg",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "xros-08",
@@ -33,7 +37,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 370,
       "description": "Классическая сигаретная затяжка. Для солевых жидкостей 10-20 мг.",
-      "image": "images/coils/xros_0.8.png"
+      "image": "images/coils/xros_0.8.png",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "xros-10",
@@ -43,7 +49,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 370,
       "description": "Тугая MTL-затяжка. Для крепких солевых жидкостей 20 мг.",
-      "image": "images/coils/xros_1.0.png"
+      "image": "images/coils/xros_1.0.png",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "xros-12",
@@ -53,7 +61,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 370,
       "description": "Самая тугая затяжка. Максимальная экономия жидкости.",
-      "image": "images/coils/xros_1.2.jpeg"
+      "image": "images/coils/xros_1.2.jpeg",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "luxe-q-08",
@@ -63,7 +73,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 430,
       "image": "",
-      "description": "MTL-картридж для линейки Luxe Q."
+      "description": "MTL-картридж для линейки Luxe Q.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "luxe-q-12",
@@ -73,7 +85,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 430,
       "image": "",
-      "description": "Тугая MTL-затяжка."
+      "description": "Тугая MTL-затяжка.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "gtx-03",
@@ -83,7 +97,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "description": "Для субомных баков Vaporesso.",
-      "image": "images/coils/gtx_0.3.jpg"
+      "image": "images/coils/gtx_0.3.jpg",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "gtx-06",
@@ -93,7 +109,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "description": "Универсальный GTX.",
-      "image": "images/coils/gtx_0.6.png"
+      "image": "images/coils/gtx_0.6.png",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "pnp-x-015",
@@ -103,7 +121,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 450,
       "image": "",
-      "description": "Для Drag S2 / PnP-X Pod. Свободная затяжка."
+      "description": "Для Drag S2 / PnP-X Pod. Свободная затяжка.",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "pnp-x-03",
@@ -113,7 +133,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 450,
       "image": "",
-      "description": "Для Drag S2 / PnP-X Pod."
+      "description": "Для Drag S2 / PnP-X Pod.",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "pnp-vm1",
@@ -123,7 +145,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "image": "",
-      "description": "Старая платформа PnP. НЕ совместим с PnP-X Pod!"
+      "description": "Старая платформа PnP. НЕ совместим с PnP-X Pod!",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "vthru-07",
@@ -133,7 +157,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 360,
       "description": "Для V.Thru Pro, Vmate E, Vmate Pro.",
-      "image": "images/coils/voopoo/vmate_0.7.jpg"
+      "image": "images/coils/voopoo/vmate_0.7.jpg",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "vthru-12",
@@ -143,7 +169,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 360,
       "description": "Тугая затяжка.",
-      "image": "images/coils/voopoo/vmate_1.2.jpeg"
+      "image": "images/coils/voopoo/vmate_1.2.jpeg",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "geek-q-06",
@@ -153,7 +181,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 430,
       "image": "",
-      "description": "Для Wenax Q / Q Pro."
+      "description": "Для Wenax Q / Q Pro.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "geek-q-08",
@@ -163,7 +193,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 430,
       "image": "",
-      "description": "Для Wenax Q / Q Pro."
+      "description": "Для Wenax Q / Q Pro.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "geek-q-12",
@@ -173,7 +205,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 430,
       "image": "",
-      "description": "Для Wenax Q / Q Pro."
+      "description": "Для Wenax Q / Q Pro.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "geek-b-04",
@@ -183,7 +217,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "image": "",
-      "description": "Для Aegis Boost 2 / B60 / B100."
+      "description": "Для Aegis Boost 2 / B60 / B100.",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "geek-b-06",
@@ -193,7 +229,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "image": "",
-      "description": "Для Aegis Boost 2 / B60 / B100."
+      "description": "Для Aegis Boost 2 / B60 / B100.",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "rincoe-manto-08",
@@ -203,7 +241,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 390,
       "image": "",
-      "description": "Для Manto Nano / Manto Nano 2."
+      "description": "Для Manto Nano / Manto Nano 2.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "rincoe-jelly-10",
@@ -213,7 +253,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 390,
       "image": "",
-      "description": "Для Jellybox Nano / Mini."
+      "description": "Для Jellybox Nano / Mini.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "smoant-pasito-06",
@@ -223,7 +265,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "image": "",
-      "description": "Для Pasito II / Pasito Mini."
+      "description": "Для Pasito II / Pasito Mini.",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "smoant-pasito-10",
@@ -233,7 +277,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 390,
       "image": "",
-      "description": "Для Pasito II / Pasito Mini."
+      "description": "Для Pasito II / Pasito Mini.",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "plonq-cart",
@@ -243,7 +289,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 350,
       "image": "",
-      "description": "Для Plonq Pod."
+      "description": "Для Plonq Pod.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "brusko-minican-10",
@@ -253,7 +301,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 350,
       "image": "",
-      "description": "Для Minican / Minican Plus / Minican 3."
+      "description": "Для Minican / Minican Plus / Minican 3.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "brusko-minican-12",
@@ -263,7 +313,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 350,
       "image": "",
-      "description": "Для Minican / Minican Plus / Minican 3."
+      "description": "Для Minican / Minican Plus / Minican 3.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "lost-ursa-08",
@@ -273,7 +325,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 420,
       "image": "",
-      "description": "Для Ursa Nano / Ursa Nano Pro."
+      "description": "Для Ursa Nano / Ursa Nano Pro.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "lost-ursa-10",
@@ -283,7 +337,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 420,
       "image": "",
-      "description": "Для Ursa Nano / Ursa Nano Pro."
+      "description": "Для Ursa Nano / Ursa Nano Pro.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "lost-orion-08",
@@ -293,7 +349,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 420,
       "image": "",
-      "description": "Для Orion Art / Orion Q."
+      "description": "Для Orion Art / Orion Q.",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1794770397313-046f7",
@@ -303,7 +361,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 370,
       "description": "",
-      "image": "images/coils/xros_0.7.jpeg"
+      "image": "images/coils/xros_0.7.jpeg",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1794943395917-284f3",
@@ -313,7 +373,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 370,
       "description": "",
-      "image": ""
+      "image": "",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1794943456151-efcb1",
@@ -323,7 +385,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 370,
       "description": "",
-      "image": ""
+      "image": "",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1794943497691-ce1eb",
@@ -333,7 +397,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 370,
       "description": "",
-      "image": ""
+      "image": "",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1795029965989-611b2",
@@ -343,7 +409,9 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 360,
       "description": "",
-      "image": "images/coils/voopoo/vmate_0.4.png"
+      "image": "images/coils/voopoo/vmate_0.4.png",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1795209627050-9c4b3",
@@ -353,7 +421,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "images/coils/gtx_0.15.jpg"
+      "image": "images/coils/gtx_0.15.jpg",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1795209648984-cb7c7",
@@ -363,7 +433,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "images/coils/gtx_0.2.jpg"
+      "image": "images/coils/gtx_0.2.jpg",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1795209676901-9ca21",
@@ -373,7 +445,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "images/coils/gtx_0.4.webp"
+      "image": "images/coils/gtx_0.4.webp",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1795209699560-c1f9f",
@@ -383,7 +457,9 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "images/coils/gtx_0.8.png"
+      "image": "images/coils/gtx_0.8.png",
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "coil-1795209729403-2a506",
@@ -393,7 +469,21 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "images/coils/gtx_1.2.png"
+      "image": "images/coils/gtx_1.2.png",
+      "consumable": "coil",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "coil-1795892716780-cf8c5",
+      "brand": "VOOPOO",
+      "name": "V.Thru / Vmate Cartridge",
+      "resistance": "1.0Ω",
+      "type": "картридж",
+      "price": 360,
+      "description": "",
+      "image": "",
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     }
   ],
   "devices": [
@@ -413,7 +503,9 @@ window.CATALOG_DATA = {
         "xros-10",
         "xros-12",
         "coil-1794770397313-046f7"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-xros-pro",
@@ -431,7 +523,9 @@ window.CATALOG_DATA = {
         "xros-10",
         "xros-12",
         "coil-1794770397313-046f7"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-luxe-q2-se",
@@ -445,7 +539,9 @@ window.CATALOG_DATA = {
       "coils": [
         "luxe-q-08",
         "luxe-q-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-luxe-xr-max",
@@ -459,7 +555,9 @@ window.CATALOG_DATA = {
       "coils": [
         "gtx-03",
         "gtx-06"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-drag-s2",
@@ -473,7 +571,9 @@ window.CATALOG_DATA = {
       "coils": [
         "pnp-x-015",
         "pnp-x-03"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-vthru-pro",
@@ -486,8 +586,11 @@ window.CATALOG_DATA = {
       "image": "",
       "coils": [
         "vthru-07",
-        "vthru-12"
-      ]
+        "vthru-12",
+        "coil-1795892716780-cf8c5"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-vmate-e",
@@ -501,8 +604,11 @@ window.CATALOG_DATA = {
       "coils": [
         "vthru-07",
         "vthru-12",
-        "coil-1795029965989-611b2"
-      ]
+        "coil-1795029965989-611b2",
+        "coil-1795892716780-cf8c5"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-wenax-q",
@@ -517,7 +623,9 @@ window.CATALOG_DATA = {
         "geek-q-06",
         "geek-q-08",
         "geek-q-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-b60",
@@ -534,7 +642,9 @@ window.CATALOG_DATA = {
         "coil-1794943395917-284f3",
         "coil-1794943456151-efcb1",
         "coil-1794943497691-ce1eb"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-h45",
@@ -550,7 +660,9 @@ window.CATALOG_DATA = {
         "geek-b-06",
         "coil-1794943456151-efcb1",
         "coil-1794943497691-ce1eb"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-manto-nano",
@@ -563,7 +675,9 @@ window.CATALOG_DATA = {
       "image": "",
       "coils": [
         "rincoe-manto-08"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-pasito-2",
@@ -577,7 +691,9 @@ window.CATALOG_DATA = {
       "coils": [
         "smoant-pasito-06",
         "smoant-pasito-10"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-pasito-mini",
@@ -591,7 +707,9 @@ window.CATALOG_DATA = {
       "coils": [
         "smoant-pasito-06",
         "smoant-pasito-10"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-minican",
@@ -605,7 +723,9 @@ window.CATALOG_DATA = {
       "coils": [
         "brusko-minican-10",
         "brusko-minican-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-ursa-nano",
@@ -619,7 +739,9 @@ window.CATALOG_DATA = {
       "coils": [
         "lost-ursa-08",
         "lost-ursa-10"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794861292184-1029f",
@@ -637,7 +759,9 @@ window.CATALOG_DATA = {
         "coil-1794770397313-046f7",
         "xros-06",
         "xros-04"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794861344127-f2a90",
@@ -655,7 +779,9 @@ window.CATALOG_DATA = {
         "xros-08",
         "xros-10",
         "xros-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794861375520-18335",
@@ -674,7 +800,9 @@ window.CATALOG_DATA = {
         "coil-1795209729403-2a506",
         "gtx-03",
         "gtx-06"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794943734184-2fa2d",
@@ -691,7 +819,9 @@ window.CATALOG_DATA = {
         "geek-b-04",
         "geek-b-06",
         "coil-1794943497691-ce1eb"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794943836968-fe1b5",
@@ -707,7 +837,9 @@ window.CATALOG_DATA = {
         "geek-b-04",
         "geek-b-06",
         "coil-1794943497691-ce1eb"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794944548416-71805",
@@ -725,7 +857,9 @@ window.CATALOG_DATA = {
         "xros-08",
         "xros-10",
         "xros-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794944589447-f85c9",
@@ -743,7 +877,9 @@ window.CATALOG_DATA = {
         "xros-08",
         "xros-10",
         "xros-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794944624309-b8603",
@@ -760,7 +896,9 @@ window.CATALOG_DATA = {
         "xros-08",
         "coil-1794770397313-046f7",
         "xros-06"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1794944645479-dadca",
@@ -777,7 +915,9 @@ window.CATALOG_DATA = {
         "xros-08",
         "xros-10",
         "xros-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795029847448-bf90d",
@@ -794,7 +934,9 @@ window.CATALOG_DATA = {
         "xros-08",
         "xros-10",
         "xros-12"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795203079354-908d8",
@@ -811,7 +953,9 @@ window.CATALOG_DATA = {
         "coil-1794943395917-284f3",
         "coil-1794943456151-efcb1",
         "geek-b-04"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795203231196-4be91",
@@ -827,7 +971,9 @@ window.CATALOG_DATA = {
         "geek-b-04",
         "geek-b-06",
         "coil-1794943497691-ce1eb"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795203430564-87171",
@@ -846,7 +992,9 @@ window.CATALOG_DATA = {
         "coil-1795209729403-2a506",
         "gtx-03",
         "gtx-06"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795204879453-817e3",
@@ -857,7 +1005,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/Digi.png",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795206160743-e2f53",
@@ -868,7 +1018,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795206191785-672d9",
@@ -881,7 +1033,9 @@ window.CATALOG_DATA = {
       "image": "images/devices/Plonq/Plonq_meta_smart.png",
       "coils": [
         "plonq-cart"
-      ]
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795544455781-0335b",
@@ -892,7 +1046,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/aegis_nano3-converted.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795544539092-a7755",
@@ -903,7 +1059,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/soul2.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795544888595-f7af1",
@@ -916,8 +1074,11 @@ window.CATALOG_DATA = {
       "image": "images/devices/VooPoo/vmate_e-converted.webp",
       "coils": [
         "vthru-07",
-        "vthru-12"
-      ]
+        "vthru-12",
+        "coil-1795892716780-cf8c5"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795544932288-d64ee",
@@ -931,8 +1092,11 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795029965989-611b2",
         "vthru-07",
-        "vthru-12"
-      ]
+        "vthru-12",
+        "coil-1795892716780-cf8c5"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545025894-7ba5e",
@@ -946,7 +1110,9 @@ window.CATALOG_DATA = {
       "coils": [
         "pnp-x-015",
         "pnp-x-03"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545062682-48136",
@@ -960,7 +1126,9 @@ window.CATALOG_DATA = {
       "coils": [
         "pnp-x-015",
         "pnp-x-03"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545156715-c86a6",
@@ -971,7 +1139,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/argus_a-converted.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545221415-981a2",
@@ -985,7 +1155,9 @@ window.CATALOG_DATA = {
       "coils": [
         "pnp-x-015",
         "pnp-x-03"
-      ]
+      ],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545324419-9e2f2",
@@ -999,8 +1171,11 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795029965989-611b2",
         "vthru-07",
-        "vthru-12"
-      ]
+        "vthru-12",
+        "coil-1795892716780-cf8c5"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545518988-9fcbf",
@@ -1011,7 +1186,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/LostVape/thelema_nano-converted.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545773399-9f2a5",
@@ -1022,7 +1199,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/knight_aio-converted.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795545855397-d8c00",
@@ -1033,7 +1212,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/pasito_3-converted.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "coil",
+      "consumableSrc": "auto"
     },
     {
       "id": "dev-1795546006958-c222c",
@@ -1044,7 +1225,96 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/charon_racer-converted.webp",
-      "coils": []
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795891281821-73ba4",
+      "brand": "Vaporesso",
+      "model": "Apex",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795891391539-a4df8",
+      "brand": "Vaporesso",
+      "model": "Veco Go",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795891406867-a5109",
+      "brand": "Vaporesso",
+      "model": "Eco Nano",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795891930518-47457",
+      "brand": "Vaporesso",
+      "model": "Luxe Qs",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795892684547-1c6cd",
+      "brand": "VOOPOO",
+      "model": "Vmate Pro",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "vthru-07",
+        "vthru-12",
+        "coil-1795892716780-cf8c5"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893076094-c264e",
+      "brand": "VOOPOO",
+      "model": "Vmate Max",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "coil-1795029965989-611b2",
+        "vthru-07",
+        "coil-1795892716780-cf8c5",
+        "vthru-12"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
     }
   ]
 };
