@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T19:14:30.596Z",
+    "updatedAt": "2026-11-28T19:21:37.434Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -569,7 +569,6 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [
-        "pnp-x-015",
         "pnp-x-03"
       ],
       "consumable": "coil",
@@ -1108,7 +1107,6 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/VooPoo/drag_s3-converted.webp",
       "coils": [
-        "pnp-x-015",
         "pnp-x-03"
       ],
       "consumable": "coil",
@@ -1314,6 +1312,125 @@ window.CATALOG_DATA = {
         "vthru-12"
       ],
       "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893391298-2d7d8",
+      "brand": "VOOPOO",
+      "model": "Vmate i2",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "coil-1795029965989-611b2",
+        "vthru-07",
+        "coil-1795892716780-cf8c5",
+        "vthru-12"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893420028-d171e",
+      "brand": "VOOPOO",
+      "model": "Vmate Pro 2",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "coil-1795029965989-611b2",
+        "vthru-07",
+        "coil-1795892716780-cf8c5",
+        "vthru-12"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893442878-b1cd7",
+      "brand": "VOOPOO",
+      "model": "Vmate Mini",
+      "type": "POD",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [
+        "coil-1795029965989-611b2",
+        "vthru-07",
+        "coil-1795892716780-cf8c5",
+        "vthru-12"
+      ],
+      "consumable": "cartridge",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893568357-29279",
+      "brand": "VOOPOO",
+      "model": "Drag S",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "coil",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893582675-59261",
+      "brand": "VOOPOO",
+      "model": "Drag X",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "coil",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893626105-1070e",
+      "brand": "VOOPOO",
+      "model": "Drag E60",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "coil",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893641651-17483",
+      "brand": "VOOPOO",
+      "model": "Drag H80S",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "coil",
+      "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795893674001-3f08f",
+      "brand": "VOOPOO",
+      "model": "Drag H40",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": [],
+      "consumable": "coil",
       "consumableSrc": "auto"
     }
   ]
