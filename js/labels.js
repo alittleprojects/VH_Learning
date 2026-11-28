@@ -3,9 +3,12 @@
   if (window.VHParts) return;
 
   const DB_KEY = "vape_academy_catalog_v6";
+  const OVR_KEY = "vh_support_choice_v1";
   const $ = (id) => document.getElementById(id);
   const norm = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+  const nkey = (d) => d && d.brand && d.model ? norm(d.brand) + "|" + norm(d.model) : "";
 
+  /* ================= СЛОВАРЬ ================= */
   const W = {
     device: ["устройство", "устройства", "устройству", "устройством", "устройстве", "устройства", "устройств"],
     cartridge: ["картридж", "картриджа", "картриджу", "картриджем", "картридже", "картриджи", "картриджей"],
@@ -14,7 +17,6 @@
     piece: ["позиция", "позиции", "позиции", "позицией", "позиции", "позиции", "позиций"]
   };
   const ABBR = { cartridge: "КАРТР.", coil: "ИСПАР.", part: "РАСХОД.", device: "УСТР." };
-
   function fi(n) {
     const v = Math.abs(Math.trunc(Number(n) || 0)), a = v % 100, b = v % 10;
     if (a > 10 && a < 20) return 6;
@@ -27,9 +29,16 @@
   const nomPl = (k) => (W[k] || W.part)[5];
   const genPl = (k) => (W[k] || W.part)[6];
   const genSg = (k) => (W[k] || W.part)[1];
-
   const FORM = new Map();
   ["cartridge", "coil", "part"].forEach((f) => W[f].forEach((w, i) => FORM.set(w, { f, i })));
+
+  /* ================= ВЫБОР ПОЛЬЗОВАТЕЛЯ (живёт отдельно от базы) ================= */
+  let OVR = { byId: {}, byName: {} };
+  try {
+    const raw = localStorage.getItem(OVR_KEY);
+    if (raw) { const p = JSON.parse(raw); OVR.byId = p.byId || {}; OVR.byName = p.byName || {}; }
+  } catch {}
+  const saveOvr = () => { try { localStorage.setItem(OVR_KEY, JSON.stringify(OVR)); } catch {} };
 
   function read() {
     try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch {}
@@ -54,19 +63,21 @@
     return COIL_NAME.test(n) ? "coil" : "cartridge";
   }
 
-  function autoSupport(d) {
-    const rel = (d.coils || []).map((id) => byId.get(id)).filter(Boolean);
+  function autoWith(d, map) {
+    const rel = (d.coils || []).map((id) => map.get(id)).filter(Boolean);
     if (rel.length) {
       let c = 0, k = 0;
       rel.forEach((r) => { partKind(r) === "coil" ? k++ : c++; });
-      if (k !== c) return k > c ? "coil" : "cartridge";
-      return k ? "coil" : "cartridge";
+      return k > c ? "coil" : c > k ? "cartridge" : (k ? "coil" : "cartridge");
     }
     return MOD_TYPE.test(norm(d.type)) ? "coil" : "cartridge";
   }
+  const autoSupport = (d) => autoWith(d, byId);
 
   function supportOf(d) {
     if (!d) return "cartridge";
+    const o = OVR.byId[d.id] || OVR.byName[nkey(d)];
+    if (o === "coil" || o === "cartridge") return o;
     if (d.supportSrc === "user" && (d.support === "coil" || d.support === "cartridge")) return d.support;
     return autoSupport(d);
   }
@@ -78,7 +89,6 @@
     return { cartridge, coil, total: rel.length };
   }
   const summary = (d) => { const s = split(d); return s.total ? count(s.total, supportOf(d)) : "Совместимость не заполнена"; };
-
   function brandKind(name) {
     const list = (db.devices || []).filter((d) => norm(d.brand) === norm(name));
     if (!list.length) return "part";
@@ -95,48 +105,71 @@
     db.devices = Array.isArray(db.devices) ? db.devices : [];
     db.coils = Array.isArray(db.coils) ? db.coils : [];
     byId = new Map(db.coils.map((c) => [c.id, c]));
-    devKeys = db.devices.map((d) => ({
-      kind: supportOf(d),
-      keys: [norm(`${d.brand} ${d.model}`), norm(d.model)].filter((x) => x.length > 2)
-    }));
+    devKeys = db.devices.map((d) => ({ kind: supportOf(d), keys: [norm(`${d.brand} ${d.model}`), norm(d.model)].filter((x) => x.length > 2) }));
     rev++;
     matchCache.clear();
     document.querySelectorAll("[data-pt-kind]").forEach((n) => { n.removeAttribute("data-pt-kind"); n.removeAttribute("data-pt-rev"); });
   }
 
-  function normalize() {
-    const src = read();
-    if (!src || !Array.isArray(src.devices)) return;
-    db = src;
-    db.coils = Array.isArray(db.coils) ? db.coils : [];
-    byId = new Map(db.coils.map((c) => [c.id, c]));
-    let changed = false;
-    db.coils.forEach((c) => {
-      if (c.partSrc !== "user") {
-        const k = partKind(c);
-        if (c.part !== k || c.partSrc !== "auto") { c.part = k; c.partSrc = "auto"; changed = true; }
+  /* ================= ЗАПИСЬ: вшиваем выбор в момент сохранения ================= */
+  let prevIds = new Set();
+  let pendingNew = null;
+
+  function stamp(data) {
+    if (!data || !Array.isArray(data.devices)) return data;
+    const map = new Map((Array.isArray(data.coils) ? data.coils : []).map((c) => [c.id, c]));
+    if (pendingNew) {
+      const fresh = data.devices.find((d) => d && d.id && !prevIds.has(d.id));
+      if (fresh) {
+        OVR.byId[fresh.id] = pendingNew;
+        if (nkey(fresh)) OVR.byName[nkey(fresh)] = pendingNew;
+        saveOvr();
+        pendingNew = null;
       }
-      if ("consumable" in c) { delete c.consumable; changed = true; }
-      if ("consumableSrc" in c) { delete c.consumableSrc; changed = true; }
+    }
+    data.devices.forEach((d) => {
+      if (!d) return;
+      const o = OVR.byId[d.id] || OVR.byName[nkey(d)];
+      if (o === "coil" || o === "cartridge") { d.support = o; d.supportSrc = "user"; }
+      else if (d.supportSrc !== "user" || (d.support !== "coil" && d.support !== "cartridge")) { d.support = autoWith(d, map); d.supportSrc = "auto"; }
+      if ("consumable" in d) delete d.consumable;
+      if ("consumableSrc" in d) delete d.consumableSrc;
     });
-    db.devices.forEach((d) => {
-      if (d.supportSrc !== "user") {
-        let k = d.support;
-        if (k !== "coil" && k !== "cartridge") k = d.consumable === "coil" ? "coil" : d.consumable === "cartridge" ? "cartridge" : autoSupport(d);
-        if (k !== "coil" && k !== "cartridge") k = autoSupport(d);
-        if (d.support !== k || d.supportSrc !== "auto") { d.support = k; d.supportSrc = "auto"; changed = true; }
-      } else if (d.support !== "coil" && d.support !== "cartridge") {
-        d.support = autoSupport(d); changed = true;
-      }
-      if ("consumable" in d) { delete d.consumable; changed = true; }
-      if ("consumableSrc" in d) { delete d.consumableSrc; changed = true; }
+    (Array.isArray(data.coils) ? data.coils : []).forEach((c) => {
+      if (!c) return;
+      if (c.partSrc !== "user") { c.part = partKind(c); c.partSrc = "auto"; }
+      if ("consumable" in c) delete c.consumable;
+      if ("consumableSrc" in c) delete c.consumableSrc;
     });
-    if (changed) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch {} }
+    return data;
+  }
+
+  const nativeSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    if (key === DB_KEY && typeof value === "string") {
+      try { value = JSON.stringify(stamp(JSON.parse(value))); } catch {}
+    }
+    nativeSet(key, value);
+  };
+
+  function commit(kind) {
+    const d = currentDevice();
+    const idn = identity();
+    if (d && d.id) OVR.byId[d.id] = kind;
+    if (idn.name) OVR.byName[idn.name] = kind;
+    if (!d) pendingNew = kind;
+    saveOvr();
+    const fresh = read();
+    if (fresh && Array.isArray(fresh.devices)) {
+      try { nativeSet(DB_KEY, JSON.stringify(stamp(fresh))); } catch {}
+      try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {}
+    }
     rebuild();
+    passAll();
   }
 
   /* ================= КОНТРОЛ ================= */
-  let picked = "cartridge", touched = false;
+  let picked = "cartridge", sticky = false;
 
   const GLYPH = {
     cartridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8l-1 4H9z"/><path d="M7 7h10v11a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M7 13h10"/></svg>',
@@ -162,6 +195,7 @@
       .pt-opt span{font-size:10.5px;line-height:1.45;font-weight:600;opacity:.8}
       .pt-opt i{position:absolute;top:11px;right:12px;font-style:normal;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.55}
       .pt-opt[aria-pressed="true"]{background:var(--accent,#fff);color:var(--ink,#08090b);border-color:var(--accent,#fff)}
+      .pt-opt[aria-pressed="true"]::after{content:"✓";position:absolute;bottom:10px;right:12px;font-size:13px;font-weight:900}
       .pt-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
       .pt-auto{padding:8px 13px;border:1px solid var(--border-strong,#454c55);border-radius:999px;background:transparent;
         color:var(--muted,#8b929b);font:800 11px/1 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;transition:.16s}
@@ -174,12 +208,27 @@
     document.head.appendChild(st);
   }
 
+  function fieldVal(re) {
+    const form = $("deviceForm");
+    if (!form) return "";
+    const list = form.querySelectorAll("input,select,textarea");
+    for (const el of list) {
+      const tag = (el.id || "") + " " + (el.name || "");
+      if (re.test(tag) && !/coil|part|resist/i.test(tag)) return String(el.value || "").trim();
+    }
+    return "";
+  }
+  function identity() {
+    const sel = $("deviceSelect");
+    const id = sel ? String(sel.value || "") : "";
+    const b = ($("dBrand") && $("dBrand").value) || fieldVal(/brand|производ/i);
+    const m = ($("dModel") && $("dModel").value) || fieldVal(/model|модель|name/i);
+    return { id, brand: b, model: m, name: b && m ? norm(b) + "|" + norm(m) : "" };
+  }
   function currentDevice() {
-    const id = $("deviceSelect") ? $("deviceSelect").value : "";
-    if (id) { const d = db.devices.find((x) => x.id === id); if (d) return d; }
-    const b = ($("dBrand") ? $("dBrand").value : "").trim();
-    const m = ($("dModel") ? $("dModel").value : "").trim();
-    if (b && m) return db.devices.find((x) => norm(x.brand) === norm(b) && norm(x.model) === norm(m)) || null;
+    const i = identity();
+    if (i.id) { const d = db.devices.find((x) => x.id === i.id); if (d) return d; }
+    if (i.name) return db.devices.find((x) => nkey(x) === i.name) || null;
     return null;
   }
 
@@ -189,7 +238,11 @@
     [...grid.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === picked)));
     const d = currentDevice(), s = split(d);
     const live = $("ptLive");
-    if (live) live.textContent = d ? (s.total ? `Сейчас: ${summary(d)}` : "Совместимость пока не заполнена") : `Будет написано: «5 ${word(5, picked)}»`;
+    if (live) {
+      live.textContent = d
+        ? (s.total ? `Сейчас: ${summary(d)}` : "Совместимость пока не заполнена")
+        : `Будет написано: «5 ${word(5, picked)}»`;
+    }
     const sm = $("ptSample");
     if (sm) sm.innerHTML = [1, 2, 5, 11, 21].map((n) => `<span>${count(n, picked)}</span>`).join("");
     let c = 0, k = 0;
@@ -199,27 +252,13 @@
     if (i2) i2.textContent = k;
   }
 
-  function sync() {
-    rebuild();
+  function adopt() {
     const d = currentDevice();
-    if (d) { picked = supportOf(d); touched = d.supportSrc === "user"; }
-    else if (!touched) picked = MOD_TYPE.test(norm($("dType") ? $("dType").value : "")) ? "coil" : "cartridge";
+    picked = d ? supportOf(d) : (MOD_TYPE.test(norm($("dType") ? $("dType").value : "")) ? "coil" : "cartridge");
+    sticky = false;
     paint();
   }
-
-  function persist(kind) {
-    const d = currentDevice();
-    if (!d) return;
-    const fresh = read();
-    if (!fresh || !Array.isArray(fresh.devices)) return;
-    const t = fresh.devices.find((x) => x.id === d.id);
-    if (!t || (t.support === kind && t.supportSrc === "user")) return;
-    t.support = kind; t.supportSrc = "user";
-    delete t.consumable; delete t.consumableSrc;
-    try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {}
-    rebuild();
-    passAll();
-  }
+  function softSync() { rebuild(); if (!sticky) { const d = currentDevice(); if (d) picked = supportOf(d); } paint(); }
 
   function build() {
     const form = $("deviceForm");
@@ -250,43 +289,31 @@
     $("ptGrid").addEventListener("click", (e) => {
       const b = e.target.closest("[data-kind]");
       if (!b) return;
-      picked = b.dataset.kind; touched = true;
-      paint(); persist(picked);
+      picked = b.dataset.kind; sticky = true;
+      paint(); commit(picked);
     });
     $("ptAuto").addEventListener("click", () => {
       const d = currentDevice();
       picked = d ? autoSupport(d) : (MOD_TYPE.test(norm($("dType") ? $("dType").value : "")) ? "coil" : "cartridge");
-      touched = true; paint(); persist(picked);
-    });
-    if (checks) checks.addEventListener("change", () => { if (!touched) sync(); else paint(); });
-    if ($("dType")) $("dType").addEventListener("change", () => { if (!touched) sync(); });
-    if ($("deviceSelect")) $("deviceSelect").addEventListener("change", () => { touched = false; setTimeout(() => { sync(); passAll(); }, 0); });
-    form.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (b && /новое|новый|создать|очистить/i.test(b.textContent || "")) { touched = false; setTimeout(sync, 30); }
+      sticky = true; paint(); commit(picked);
     });
 
-    let snap = null;
-    form.addEventListener("submit", () => {
-      snap = { b: ($("dBrand") ? $("dBrand").value : "").trim(), m: ($("dModel") ? $("dModel").value : "").trim(), k: picked };
-    }, true);
-    form.addEventListener("submit", () => {
-      setTimeout(() => {
-        if (!snap) return;
-        const fresh = read();
-        if (fresh && Array.isArray(fresh.devices)) {
-          const d = fresh.devices.find((x) => norm(x.brand) === norm(snap.b) && norm(x.model) === norm(snap.m));
-          if (d) {
-            d.support = snap.k; d.supportSrc = "user";
-            delete d.consumable; delete d.consumableSrc;
-            try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {}
-          }
-        }
-        rebuild(); sync(); passAll();
-        snap = null;
-      }, 0);
+    if (checks) checks.addEventListener("change", () => paint());
+    if ($("deviceSelect")) $("deviceSelect").addEventListener("change", () => setTimeout(() => { rebuild(); adopt(); passAll(); }, 0));
+    form.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b && /новое|новый|создать|очистить/i.test(b.textContent || "")) setTimeout(() => { sticky = false; adopt(); }, 40);
     });
-    sync();
+
+    form.addEventListener("submit", () => {
+      prevIds = new Set((read()?.devices || []).map((d) => d.id));
+      if (sticky && !currentDevice()) pendingNew = picked;
+      const d = currentDevice();
+      if (sticky && d) { OVR.byId[d.id] = picked; saveOvr(); }
+    }, true);
+    form.addEventListener("submit", () => { setTimeout(() => { rebuild(); paint(); passAll(); }, 0); });
+
+    rebuild(); adopt();
   }
 
   /* ================= ТОЧЕЧНАЯ ПРАВКА ГОТОВЫХ ФРАЗ ================= */
@@ -312,7 +339,6 @@
     matchCache.set(t, best);
     return best;
   }
-
   function ctxKind(el) {
     if (/item\.html/i.test(location.pathname)) {
       const p = new URLSearchParams(location.search), id = p.get("id");
@@ -321,7 +347,7 @@
       if (d) return supportOf(d);
     }
     if (el && el.closest) {
-      if (el.closest("#deviceForm")) { const d = currentDevice(); if (d) return supportOf(d); }
+      if (el.closest("#deviceForm")) { const d = currentDevice(); if (d) return supportOf(d); if (sticky) return picked; }
       if (el.closest("#coilForm")) { const cs = $("coilSelect"); const c = cs ? byId.get(cs.value) : null; if (c) return partKind(c); }
       const box = el.closest(PROSE);
       if (box) {
@@ -333,30 +359,20 @@
     }
     return poolKind();
   }
-
   function caseLike(src, out) {
     if (src === src.toUpperCase() && /[а-яё]/i.test(src)) return out.toUpperCase();
     if (src.charAt(0) === src.charAt(0).toUpperCase()) return out.charAt(0).toUpperCase() + out.slice(1);
     return out;
   }
-
   function targetForm(raw, kind) {
     const low = raw.toLowerCase();
     if (low === "картр." || low === "испар." || low === "расход.") return ABBR[kind] || ABBR.part;
     const hit = FORM.get(low);
-    if (!hit) return null;
-    return (W[kind] || W.part)[hit.i];
+    return hit ? (W[kind] || W.part)[hit.i] : null;
   }
-
   function polish(s, kind) {
-    let out = s.replace(RE_WORD, (m, pre, w) => {
-      const t = targetForm(w, kind);
-      return t ? pre + caseLike(w, t) : m;
-    });
-    out = out.replace(RE_NUM, (m, n, gap, w) => {
-      const hit = FORM.get(w.toLowerCase());
-      return hit ? n + gap + caseLike(w, word(n, kind)) : m;
-    });
+    let out = s.replace(RE_WORD, (m, pre, w) => { const t = targetForm(w, kind); return t ? pre + caseLike(w, t) : m; });
+    out = out.replace(RE_NUM, (m, n, gap, w) => FORM.get(w.toLowerCase()) ? n + gap + caseLike(w, word(n, kind)) : m);
     let prev, guard = 0;
     do {
       prev = out;
@@ -368,33 +384,23 @@
     } while (out !== prev && guard < 3);
     return out;
   }
-
   function fixText(node) {
     const p = node.parentElement;
     if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|CODE|INPUT|SELECT)$/.test(p.tagName)) return;
     if (p.closest && p.closest(KEEP)) return;
     const raw = node.nodeValue;
     if (!raw || !HAS.test(raw)) return;
-    const t = raw.trim();
-    const kind = ctxKind(p);
+    const t = raw.trim(), kind = ctxKind(p);
     let out = null;
-
     if (t.length <= 64) {
       const low = t.toLowerCase().replace(/[:…\.]+$/g, "").trim();
-      if (HEAD.has(low)) {
-        const lead = low.startsWith("подходящие") ? "Подходящие " : "Совместимые ";
-        out = caseLike(t, lead + nomPl(kind)) + (t.endsWith(":") ? ":" : "");
-      } else if (BARE.has(low)) {
-        out = caseLike(t, /[йв]$/.test(low) ? genPl(kind) : nomPl(kind));
-      } else {
-        const m = RE_COUNT.exec(t);
-        if (m) out = caseLike(t, count(m[1], kind));
-      }
+      if (HEAD.has(low)) out = caseLike(t, (low.startsWith("подходящие") ? "Подходящие " : "Совместимые ") + nomPl(kind)) + (t.endsWith(":") ? ":" : "");
+      else if (BARE.has(low)) out = caseLike(t, /[йв]$/.test(low) ? genPl(kind) : nomPl(kind));
+      else { const m = RE_COUNT.exec(t); if (m) out = caseLike(t, count(m[1], kind)); }
     }
     if (out === null && p.closest && p.closest(PROSE)) out = polish(raw, kind);
     if (out !== null && out !== raw) node.nodeValue = out;
   }
-
   function fixAttrs(el) {
     if (!el || el.nodeType !== 1 || (el.closest && el.closest("#ptField,.pt-field"))) return;
     const v = el.getAttribute("placeholder");
@@ -424,13 +430,7 @@
     let n;
     while ((n = w.nextNode())) fixText(n);
   }
-  function flush() {
-    raf = 0;
-    const list = [...queued]; queued.clear();
-    busy = true;
-    for (const n of list) if (n.isConnected) scan(n);
-    busy = false;
-  }
+  function flush() { raf = 0; const list = [...queued]; queued.clear(); busy = true; for (const n of list) if (n.isConnected) scan(n); busy = false; }
   function push(n) { queued.add(n); if (!raf) raf = requestAnimationFrame(flush); }
   function passAll() { scan(document.body); }
 
@@ -442,21 +442,23 @@
     }
   });
 
-  function refresh() { rebuild(); passAll(); if ($("ptField")) sync(); }
+  function refresh() { rebuild(); passAll(); if ($("ptField")) softSync(); }
 
   function boot() {
-    styles(); rebuild(); build(); passAll();
+    styles(); rebuild();
+    const fresh = read();
+    if (fresh && Array.isArray(fresh.devices)) { try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {} }
+    rebuild(); build(); passAll();
     mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] });
     setTimeout(passAll, 700);
     setTimeout(passAll, 2200);
   }
 
-  normalize();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
   else boot();
 
   window.addEventListener("vh:db", refresh);
-  window.addEventListener("storage", (e) => { if (e.key === DB_KEY) refresh(); });
+  window.addEventListener("storage", (e) => { if (e.key === DB_KEY || e.key === OVR_KEY) refresh(); });
   window.addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
   window.addEventListener("pagehide", () => { mo.disconnect(); cancelAnimationFrame(raf); });
 
