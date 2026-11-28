@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T19:21:37.434Z",
+    "updatedAt": "2026-11-28T19:30:00.951Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1432,6 +1432,50 @@ window.CATALOG_DATA = {
       "coils": [],
       "consumable": "coil",
       "consumableSrc": "auto"
+    },
+    {
+      "id": "dev-1795894125040-3085d",
+      "brand": "Rincoe",
+      "model": "Manto AIO",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": []
+    },
+    {
+      "id": "dev-1795894141108-4a4b1",
+      "brand": "Rincoe",
+      "model": "Manto AIO+",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": []
+    },
+    {
+      "id": "dev-1795894160205-77220",
+      "brand": "Rincoe",
+      "model": "Manto AIO Ultra",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": []
+    },
+    {
+      "id": "dev-1795894196512-98a41",
+      "brand": "Rincoe",
+      "model": "Manto AIO Pro",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "",
+      "coils": []
     }
   ]
 };
