@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T20:01:39.200Z",
+    "updatedAt": "2026-11-28T20:01:42.246Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1554,19 +1554,6 @@ window.CATALOG_DATA = {
       "id": "dev-1795894476618-253bb",
       "brand": "Smoant",
       "model": "Pasito",
-      "type": "Pod",
-      "price": 0,
-      "description": "",
-      "popular": false,
-      "image": "",
-      "coils": [],
-      "support": "coil",
-      "supportSrc": "user"
-    },
-    {
-      "id": "dev-1795895151634-12e3c",
-      "brand": "Test",
-      "model": "Test",
       "type": "Pod",
       "price": 0,
       "description": "",
