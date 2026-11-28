@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T19:48:43.413Z",
+    "updatedAt": "2026-11-28T19:51:49.878Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1573,8 +1573,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "",
       "coils": [],
-      "support": "cartridge",
-      "supportSrc": "auto"
+      "support": "coil",
+      "supportSrc": "user"
     }
   ]
 };
