@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T13:07:28.179Z",
+    "updatedAt": "2026-11-29T13:19:52.935Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -611,12 +611,12 @@ window.CATALOG_DATA = {
     {
       "id": "dev-minican",
       "brand": "Brusko",
-      "model": "Minican",
+      "model": "Minican 3",
       "type": "POD",
-      "price": 990,
-      "description": "Хит продаж среди бюджетных POD. Minican-картриджи подходят ко всем Minican.",
+      "price": 0,
+      "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Brusko/minican3-converted.webp",
       "coils": [
         "brusko-minican-10",
         "brusko-minican-12"
@@ -855,7 +855,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Plonq/plonq_meta_lite.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1729,6 +1729,19 @@ window.CATALOG_DATA = {
         "xros-10",
         "xros-12"
       ],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795958369955-5bc80",
+      "brand": "Brusko",
+      "model": "Minican 5 Pro",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/Brusko/minican_pro5-converted.webp",
+      "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
     }
