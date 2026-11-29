@@ -14,7 +14,6 @@
     return node;
   };
   const clone = (x) => JSON.parse(JSON.stringify(x));
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = (arr) => {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -823,32 +822,55 @@
   function startQuiz() {
     const mode = trainMode?.value || "mix";
     const count = Number($("trainCount")?.value || 10);
+    const pairs = shuffle(quizPairs(mode));
     const questions = [];
-    const devices = [...compatibilityIndex().coilsByDevice.keys()];
-    const coils = db.coils.filter((coil) => compatibilityIndex().devicesByCoil.has(coil.id));
-    for (let i = 0; i < count; i++) {
-      const q = makeQuestion(mode, devices, coils);
-      if (q) questions.push(q);
+    const deviceUses = new Map();
+    const coilUses = new Map();
+    const score = ({ device, coil }) => (deviceUses.get(device.id) || 0) + (coilUses.get(coil.id) || 0);
+    let deviceFirstCount = 0;
+    while (questions.length < count && pairs.length) {
+      // Equal scores keep the random order of the shuffled pool.
+      const best = pairs.reduce((best, pair, index) => score(pair) < score(pairs[best]) ? index : best, 0);
+      const [{ device, coil, otherCoils, otherDevices }] = pairs.splice(best, 1);
+      const deviceFirstChance = deviceFirstCount * 2 === questions.length
+        ? 0.5 : deviceFirstCount * 2 < questions.length ? 0.75 : 0.25;
+      const deviceFirst = otherCoils.length && (!otherDevices.length || Math.random() < deviceFirstChance);
+      questions.push(deviceFirst ? questionDeviceCoil(device, coil, otherCoils) : questionCoilDevice(coil, device, otherDevices));
+      if (deviceFirst) deviceFirstCount++;
+      deviceUses.set(device.id, (deviceUses.get(device.id) || 0) + 1);
+      coilUses.set(coil.id, (coilUses.get(coil.id) || 0) + 1);
     }
     if (!questions.length) return toast("Недостаточно данных для теста. Добавь устройства и картриджи.");
     quiz = { questions, index: 0, score: 0, answered: false };
     renderQuestion();
   }
 
-  function makeQuestion(mode, devices, coils) {
-    const modes = ["device-coil", "coil-device"];
-    const realMode = mode === "mix" ? pick(modes) : mode;
-    if (realMode === "device-coil") return questionDeviceCoil(devices);
-    if (realMode === "coil-device") return questionCoilDevice(coils);
-    return null;
+  function quizPairs(mode) {
+    const pairs = [];
+    const used = new Set();
+    const otherDevicesByCoil = new Map();
+    const allowDeviceFirst = mode === "mix" || mode === "device-coil";
+    const allowCoilFirst = mode === "mix" || mode === "coil-device";
+    for (const [device, coils] of compatibilityIndex().coilsByDevice) {
+      const otherCoils = allowDeviceFirst ? db.coils.filter((coil) => !device.coils.includes(coil.id)) : [];
+      for (const coil of coils) {
+        if (allowCoilFirst && !otherDevicesByCoil.has(coil.id)) {
+          const compatible = new Set(compatibleDevices(coil));
+          otherDevicesByCoil.set(coil.id, db.devices.filter((candidate) => !compatible.has(candidate)));
+        }
+        const otherDevices = otherDevicesByCoil.get(coil.id) || [];
+        const key = JSON.stringify([device.id, coil.id]);
+        if ((!otherCoils.length && !otherDevices.length) || used.has(key)) continue;
+        used.add(key);
+        pairs.push({ device, coil, otherCoils, otherDevices });
+      }
+    }
+    return pairs;
   }
 
-  function questionDeviceCoil(devices) {
-    if (!devices.length || db.coils.length < 2) return null;
-    const d = pick(devices);
+  function questionDeviceCoil(d, correct, otherCoils) {
     const good = compatibleCoils(d);
-    const correct = pick(good);
-    const wrong = sample(db.coils.filter((c) => !(d.coils || []).includes(c.id)), 3);
+    const wrong = sample(otherCoils, 3);
     return {
       text: `Какой картридж подходит к ${deviceLabel(d)}?`,
       image: d.image,
@@ -858,12 +880,9 @@
     };
   }
 
-  function questionCoilDevice(coils) {
-    if (!coils.length || db.devices.length < 2) return null;
-    const c = pick(coils);
+  function questionCoilDevice(c, correct, otherDevices) {
     const good = compatibleDevices(c);
-    const correct = pick(good);
-    const wrong = sample(db.devices.filter((d) => !(d.coils || []).includes(c.id)), 3);
+    const wrong = sample(otherDevices, 3);
     return {
       text: `К какому устройству подходит ${coilLabel(c)}?`,
       image: c.image,
