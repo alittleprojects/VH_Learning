@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T14:35:56.257Z",
+    "updatedAt": "2026-11-29T18:09:32.913Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -180,8 +180,8 @@ window.CATALOG_DATA = {
       "resistance": "0.6Ω",
       "type": "картридж",
       "price": 430,
-      "image": "",
-      "description": "Для Wenax Q / Q Pro.",
+      "description": "",
+      "image": "images/coils/GeekVape/q_0.6_2ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -192,8 +192,8 @@ window.CATALOG_DATA = {
       "resistance": "0.8Ω",
       "type": "картридж",
       "price": 430,
-      "image": "",
       "description": "Для Wenax Q / Q Pro.",
+      "image": "images/coils/GeekVape/q_0.8_2ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -204,8 +204,8 @@ window.CATALOG_DATA = {
       "resistance": "1.2Ω",
       "type": "картридж",
       "price": 430,
-      "image": "",
       "description": "Для Wenax Q / Q Pro.",
+      "image": "images/coils/GeekVape/q_1.2.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -216,8 +216,8 @@ window.CATALOG_DATA = {
       "resistance": "0.4Ω",
       "type": "испаритель",
       "price": 390,
-      "image": "",
       "description": "Для Aegis Boost 2 / B60 / B100.",
+      "image": "images/coils/GeekVape/b_0.4.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -228,8 +228,8 @@ window.CATALOG_DATA = {
       "resistance": "0.6Ω",
       "type": "испаритель",
       "price": 390,
-      "image": "",
       "description": "Для Aegis Boost 2 / B60 / B100.",
+      "image": "images/coils/GeekVape/b_0.6.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -373,7 +373,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 370,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/b_0.2.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -385,7 +385,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 370,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/b_0.3.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -493,7 +493,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_0.4_3ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -505,7 +505,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_0.7_3ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -529,7 +529,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_0.7_2ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -613,7 +613,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/N_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -625,7 +625,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/N_1.2.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -709,7 +709,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/q_0.4.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -721,7 +721,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/soul_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -733,7 +733,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/soul_1.0.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -916,6 +916,42 @@ window.CATALOG_DATA = {
       "image": "",
       "part": "cartridge",
       "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795975060542-38493",
+      "brand": "GeekVape",
+      "name": "B Series",
+      "resistance": "0.15Ω",
+      "type": "испаритель",
+      "price": 370,
+      "description": "",
+      "image": "images/coils/GeekVape/b_0.15.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795975257438-6d15e",
+      "brand": "GeekVape",
+      "name": "Q Cartridge 3ml",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/GeekVape/q_0.6_3ml.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795975278499-8c24a",
+      "brand": "GeekVape",
+      "name": "Q Cartridge 3ml",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/GeekVape/q_0.8_3ml.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
     }
   ],
   "devices": [
@@ -967,7 +1003,9 @@ window.CATALOG_DATA = {
       "coils": [
         "geek-q-06",
         "geek-q-08",
-        "geek-q-12"
+        "geek-q-12",
+        "coil-1795975257438-6d15e",
+        "coil-1795975278499-8c24a"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -986,7 +1024,8 @@ window.CATALOG_DATA = {
         "geek-b-06",
         "coil-1794943395917-284f3",
         "coil-1794943456151-efcb1",
-        "coil-1794943497691-ce1eb"
+        "coil-1794943497691-ce1eb",
+        "coil-1795975060542-38493"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1223,7 +1262,8 @@ window.CATALOG_DATA = {
         "geek-b-06",
         "coil-1794943395917-284f3",
         "coil-1794943456151-efcb1",
-        "geek-b-04"
+        "geek-b-04",
+        "coil-1795975060542-38493"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1939,7 +1979,9 @@ window.CATALOG_DATA = {
         "coil-1795961276423-989e4",
         "geek-q-06",
         "geek-q-08",
-        "geek-q-12"
+        "geek-q-12",
+        "coil-1795975257438-6d15e",
+        "coil-1795975278499-8c24a"
       ],
       "support": "cartridge",
       "supportSrc": "user"
@@ -1954,7 +1996,9 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/GeekVape/sonder_q2-converted.webp",
       "coils": [
-        "coil-1795961276423-989e4"
+        "coil-1795961276423-989e4",
+        "coil-1795975257438-6d15e",
+        "coil-1795975278499-8c24a"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1972,7 +2016,9 @@ window.CATALOG_DATA = {
         "coil-1795961276423-989e4",
         "geek-q-06",
         "geek-q-08",
-        "geek-q-12"
+        "geek-q-12",
+        "coil-1795975257438-6d15e",
+        "coil-1795975278499-8c24a"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1989,7 +2035,9 @@ window.CATALOG_DATA = {
       "coils": [
         "geek-q-08",
         "geek-q-06",
-        "geek-q-12"
+        "geek-q-12",
+        "coil-1795975257438-6d15e",
+        "coil-1795975278499-8c24a"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
