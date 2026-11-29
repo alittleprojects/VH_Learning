@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T18:40:45.804Z",
+    "updatedAt": "2026-11-29T20:06:55.810Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -120,8 +120,8 @@ window.CATALOG_DATA = {
       "resistance": "0.15Ω",
       "type": "испаритель",
       "price": 450,
-      "image": "",
-      "description": "Для Drag S2 / PnP-X Pod. Свободная затяжка.",
+      "description": "",
+      "image": "images/coils/voopoo/pnpx_0.15.webp.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -132,8 +132,8 @@ window.CATALOG_DATA = {
       "resistance": "0.3Ω",
       "type": "испаритель",
       "price": 450,
-      "image": "",
       "description": "Для Drag S2 / PnP-X Pod.",
+      "image": "images/coils/voopoo/pnpx_0.3.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -517,7 +517,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_0.4_2ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -541,7 +541,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/pnpx_0.2.webp.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -553,7 +553,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/pnpx_0.45.webp.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -565,7 +565,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/pnpx_0.6.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -577,7 +577,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/pnp_tw15.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -589,7 +589,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/pnp_tw20.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -601,7 +601,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/pnp_tw30.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -1831,8 +1831,6 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/VooPoo/drag_h40.webp",
       "coils": [
-        "coil-1795959429492-1ac83",
-        "coil-1795959467832-7e276",
         "coil-1795959493810-ed2dd"
       ],
       "support": "coil",
