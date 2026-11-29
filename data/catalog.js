@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T13:19:52.935Z",
+    "updatedAt": "2026-11-29T13:48:00.016Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -481,6 +481,150 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 360,
       "description": "",
+      "image": "images/coils/voopoo/vmate_1.0-converted.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795958802577-3172f",
+      "brand": "VOOPOO",
+      "name": "Argus Top Fill 3 Мл",
+      "resistance": "0.4Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795958826054-8fe12",
+      "brand": "VOOPOO",
+      "name": "Argus Top Fill 3 Мл",
+      "resistance": "0.7Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795958850144-42e6a",
+      "brand": "VOOPOO",
+      "name": "Argus Top Fill 2 Мл",
+      "resistance": "0.4Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795958863853-efadb",
+      "brand": "VOOPOO",
+      "name": "Argus Top Fill 2 Мл",
+      "resistance": "0.7Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795959160108-115b2",
+      "brand": "VOOPOO",
+      "name": "PnP-X",
+      "resistance": "0.2Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795959232886-7a298",
+      "brand": "VOOPOO",
+      "name": "PnP-X",
+      "resistance": "0.45Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795959289646-76571",
+      "brand": "VOOPOO",
+      "name": "PnP-X",
+      "resistance": "0.6Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795959429492-1ac83",
+      "brand": "VOOPOO",
+      "name": "PnP-TW15",
+      "resistance": "0.15Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795959467832-7e276",
+      "brand": "VOOPOO",
+      "name": "PnP-TW20",
+      "resistance": "0.2Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795959493810-ed2dd",
+      "brand": "VOOPOO",
+      "name": "PnP-TW30",
+      "resistance": "0.3Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960049044-4be1e",
+      "brand": "GeekVape",
+      "name": "Aegis Nano",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960066620-efdda",
+      "brand": "GeekVape",
+      "name": "Aegis Nano",
+      "resistance": "1.2Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
       "image": "",
       "part": "cartridge",
       "partSrc": "auto"
@@ -884,7 +1028,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/aegis_nano3-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795960049044-4be1e",
+        "coil-1795960066620-efdda"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -946,7 +1093,10 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/VooPoo/drag_s3-converted.webp",
       "coils": [
-        "pnp-x-03"
+        "pnp-x-03",
+        "coil-1795959160108-115b2",
+        "coil-1795959232886-7a298",
+        "coil-1795959289646-76571"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -962,7 +1112,10 @@ window.CATALOG_DATA = {
       "image": "images/devices/VooPoo/drag_x3-converted.webp",
       "coils": [
         "pnp-x-015",
-        "pnp-x-03"
+        "pnp-x-03",
+        "coil-1795959160108-115b2",
+        "coil-1795959232886-7a298",
+        "coil-1795959289646-76571"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -976,7 +1129,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/argus_a-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795958850144-42e6a",
+        "coil-1795958863853-efadb",
+        "coil-1795958802577-3172f",
+        "coil-1795958826054-8fe12"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -991,7 +1149,10 @@ window.CATALOG_DATA = {
       "image": "images/devices/VooPoo/argus_pro2.webp",
       "coils": [
         "pnp-x-015",
-        "pnp-x-03"
+        "pnp-x-03",
+        "coil-1795959160108-115b2",
+        "coil-1795959232886-7a298",
+        "coil-1795959289646-76571"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1216,7 +1377,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/drag_s.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795959429492-1ac83",
+        "coil-1795959467832-7e276",
+        "coil-1795959493810-ed2dd"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1229,7 +1394,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/drag_x-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795959429492-1ac83",
+        "coil-1795959467832-7e276",
+        "coil-1795959493810-ed2dd"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1242,7 +1411,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/drag_e60.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795959429492-1ac83",
+        "coil-1795959467832-7e276",
+        "coil-1795959493810-ed2dd"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1255,7 +1428,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/drag_h80s.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795959429492-1ac83",
+        "coil-1795959467832-7e276",
+        "coil-1795959493810-ed2dd"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1268,7 +1445,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/drag_h40.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795959429492-1ac83",
+        "coil-1795959467832-7e276",
+        "coil-1795959493810-ed2dd"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1489,7 +1670,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/aegis_nano2-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795960049044-4be1e",
+        "coil-1795960066620-efdda"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1560,7 +1744,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/argus_g2_mini.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795958826054-8fe12",
+        "coil-1795958802577-3172f",
+        "coil-1795958863853-efadb",
+        "coil-1795958850144-42e6a"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1573,7 +1762,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/argus_g3.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795958850144-42e6a",
+        "coil-1795958863853-efadb",
+        "coil-1795958802577-3172f",
+        "coil-1795958826054-8fe12"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1586,7 +1780,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/VooPoo/argus_pod-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795958863853-efadb",
+        "coil-1795958826054-8fe12"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1635,7 +1832,10 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/VooPoo/drag_s2.webp",
       "coils": [
-        "pnp-x-03"
+        "pnp-x-03",
+        "coil-1795959160108-115b2",
+        "coil-1795959232886-7a298",
+        "coil-1795959289646-76571"
       ],
       "support": "coil",
       "supportSrc": "user"
