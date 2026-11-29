@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T13:48:00.016Z",
+    "updatedAt": "2026-11-29T14:35:56.257Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -628,6 +628,294 @@ window.CATALOG_DATA = {
       "image": "",
       "part": "cartridge",
       "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960258267-9e122",
+      "brand": "GeekVape",
+      "name": "P Series",
+      "resistance": "0.15Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960287171-72279",
+      "brand": "GeekVape",
+      "name": "P Series",
+      "resistance": "0.2Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960305514-4f241",
+      "brand": "GeekVape",
+      "name": "P Series",
+      "resistance": "0.4Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960425512-87e45",
+      "brand": "GeekVape",
+      "name": "J Coil",
+      "resistance": "0.4Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960443779-eba35",
+      "brand": "GeekVape",
+      "name": "J Coil",
+      "resistance": "0.6Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795960458024-a09a8",
+      "brand": "GeekVape",
+      "name": "J Coil",
+      "resistance": "0.8Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961276423-989e4",
+      "brand": "GeekVape",
+      "name": "Q Cartridge",
+      "resistance": "0.4Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961432182-a3781",
+      "brand": "GeekVape",
+      "name": "Soul",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961466187-a87a6",
+      "brand": "GeekVape",
+      "name": "Soul",
+      "resistance": "1.0Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961527301-54b23",
+      "brand": "Vaporesso",
+      "name": "Apex",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961543120-8d0a2",
+      "brand": "Vaporesso",
+      "name": "Apex",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961593932-f777e",
+      "brand": "Vaporesso",
+      "name": "Eco Nano",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961615293-38b2d",
+      "brand": "Vaporesso",
+      "name": "Eco Nano",
+      "resistance": "1.2Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961683863-731c9",
+      "brand": "Vaporesso",
+      "name": "Veco Go",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961697092-5089f",
+      "brand": "Vaporesso",
+      "name": "Veco Go",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961825202-3ff64",
+      "brand": "Smoant",
+      "name": "P-1",
+      "resistance": "0.6Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961843284-70f01",
+      "brand": "Smoant",
+      "name": "P-2",
+      "resistance": "0.8Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961860424-86c29",
+      "brand": "Smoant",
+      "name": "P-3",
+      "resistance": "1.0Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961939757-ef361",
+      "brand": "Smoant",
+      "name": "Charon Racer",
+      "resistance": "0.4Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961951944-49422",
+      "brand": "Smoant",
+      "name": "Charon Racer",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795961972800-a4b4c",
+      "brand": "Smoant",
+      "name": "Charon Racer",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795962034090-223c6",
+      "brand": "Smoant",
+      "name": "Levin Pro",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795962047260-9b6c6",
+      "brand": "Smoant",
+      "name": "Levin Pro",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795962063594-f5039",
+      "brand": "Smoant",
+      "name": "Levin Pro",
+      "resistance": "1.0Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
     }
   ],
   "devices": [
@@ -746,8 +1034,9 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/Smoant/pasito_mini.webp",
       "coils": [
-        "smoant-pasito-06",
-        "smoant-pasito-10"
+        "coil-1795961825202-3ff64",
+        "coil-1795961843284-70f01",
+        "coil-1795961860424-86c29"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -987,7 +1276,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/Digi.png",
-      "coils": [],
+      "coils": [
+        "coil-1795960425512-87e45",
+        "coil-1795960443779-eba35",
+        "coil-1795960458024-a09a8"
+      ],
       "support": "coil",
       "supportSrc": "user"
     },
@@ -1044,7 +1337,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/soul2.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961432182-a3781",
+        "coil-1795961466187-a87a6"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1223,7 +1519,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/charon_racer-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961939757-ef361",
+        "coil-1795961951944-49422",
+        "coil-1795961972800-a4b4c"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1236,7 +1536,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/apex-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961527301-54b23",
+        "coil-1795961543120-8d0a2"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1249,7 +1552,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/veco_go-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961683863-731c9",
+        "coil-1795961697092-5089f"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1262,7 +1568,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/eco_nano-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961593932-f777e",
+        "coil-1795961615293-38b2d"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1592,7 +1901,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/levin_pk.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795962034090-223c6",
+        "coil-1795962047260-9b6c6",
+        "coil-1795962063594-f5039"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1605,8 +1918,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/aegis_b100-converted.webp",
-      "coils": [],
-      "support": "cartridge",
+      "coils": [
+        "coil-1795960258267-9e122",
+        "coil-1795960287171-72279",
+        "coil-1795960305514-4f241"
+      ],
+      "support": "coil",
       "supportSrc": "user"
     },
     {
@@ -1618,7 +1935,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/wenax_q_ultra-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961276423-989e4",
+        "geek-q-06",
+        "geek-q-08",
+        "geek-q-12"
+      ],
       "support": "cartridge",
       "supportSrc": "user"
     },
@@ -1631,7 +1953,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/sonder_q2-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961276423-989e4"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1644,7 +1968,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/hero_q-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1795961276423-989e4",
+        "geek-q-06",
+        "geek-q-08",
+        "geek-q-12"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1657,7 +1986,11 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/GeekVape/wenax_q_mini-converted.webp",
-      "coils": [],
+      "coils": [
+        "geek-q-08",
+        "geek-q-06",
+        "geek-q-12"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
