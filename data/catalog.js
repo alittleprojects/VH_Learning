@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T12:22:36.506Z",
+    "updatedAt": "2026-11-29T12:53:35.784Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -632,7 +632,7 @@ window.CATALOG_DATA = {
       "price": 1390,
       "description": "Премиальный POD.",
       "popular": false,
-      "image": "",
+      "image": "images/devices/LostVape/ursa_nano-converted.webp",
       "coils": [
         "lost-ursa-08",
         "lost-ursa-10"
@@ -1332,7 +1332,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/knight80-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1345,7 +1345,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/pasito_pro-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "user"
@@ -1358,7 +1358,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/knight40-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "user"
@@ -1371,7 +1371,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/charon_baby+-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "user"
@@ -1384,7 +1384,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/santi.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "user"
@@ -1397,7 +1397,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/pasito-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "user"
@@ -1410,7 +1410,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/levin_pk.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1501,7 +1501,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/LostVape/ursa_cap-converted.webp",
       "coils": [
         "lost-ursa-10",
         "lost-ursa-08"
@@ -1517,7 +1517,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/LostVape/ursa_epoch-converted.webp",
       "coils": [
         "lost-ursa-10",
         "lost-ursa-08"
@@ -1533,7 +1533,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/LostVape/thelema_elite_dm45-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1546,7 +1546,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/LostVape/thelema_elite_s-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1688,7 +1688,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Smoant/pasito2-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
