@@ -89,6 +89,7 @@
   }
 
   function saveDb() {
+    compatibility = null;
     try {
       db.meta.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -99,12 +100,33 @@
   }
 
   /* ================= ХЕЛПЕРЫ ================= */
-  const coilById = (id) => db.coils.find((c) => c.id === id);
+  let compatibility = null;
+  function compatibilityIndex() {
+    if (compatibility) return compatibility;
+    const coilsById = new Map();
+    for (const coil of db.coils) {
+      if (!coilsById.has(coil.id)) coilsById.set(coil.id, coil);
+    }
+    const coilsByDevice = new Map();
+    const devicesByCoil = new Map();
+    for (const device of db.devices) {
+      const ids = device.coils || [];
+      const coils = ids.map((id) => coilsById.get(id)).filter(Boolean);
+      if (coils.length) coilsByDevice.set(device, coils);
+      for (const id of new Set(ids)) {
+        if (!devicesByCoil.has(id)) devicesByCoil.set(id, []);
+        devicesByCoil.get(id).push(device);
+      }
+    }
+    compatibility = { coilsById, coilsByDevice, devicesByCoil };
+    return compatibility;
+  }
+  const coilById = (id) => compatibilityIndex().coilsById.get(id);
   const deviceById = (id) => db.devices.find((d) => d.id === id);
   const coilLabel = (c) => c ? `${c.brand} ${c.name} ${c.resistance || ""}`.trim() : "Неизвестный картридж";
   const deviceLabel = (d) => d ? `${d.brand} ${d.model}`.trim() : "Неизвестное устройство";
-  const compatibleCoils = (d) => (d.coils || []).map(coilById).filter(Boolean);
-  const compatibleDevices = (c) => db.devices.filter((d) => (d.coils || []).includes(c.id));
+  const compatibleCoils = (d) => compatibilityIndex().coilsByDevice.get(d) || [];
+  const compatibleDevices = (c) => compatibilityIndex().devicesByCoil.get(c.id) || [];
   const itemUrl = (kind, id) => `item.html?type=${kind}&id=${encodeURIComponent(id)}`;
 
   const resistanceNum = (c) => {
@@ -802,8 +824,10 @@
     const mode = trainMode?.value || "mix";
     const count = Number($("trainCount")?.value || 10);
     const questions = [];
+    const devices = [...compatibilityIndex().coilsByDevice.keys()];
+    const coils = db.coils.filter((coil) => compatibilityIndex().devicesByCoil.has(coil.id));
     for (let i = 0; i < count; i++) {
-      const q = makeQuestion(mode);
+      const q = makeQuestion(mode, devices, coils);
       if (q) questions.push(q);
     }
     if (!questions.length) return toast("Недостаточно данных для теста. Добавь устройства и картриджи.");
@@ -811,31 +835,30 @@
     renderQuestion();
   }
 
-  function makeQuestion(mode) {
+  function makeQuestion(mode, devices, coils) {
     const modes = ["device-coil", "coil-device"];
     const realMode = mode === "mix" ? pick(modes) : mode;
-    if (realMode === "device-coil") return questionDeviceCoil();
-    if (realMode === "coil-device") return questionCoilDevice();
+    if (realMode === "device-coil") return questionDeviceCoil(devices);
+    if (realMode === "coil-device") return questionCoilDevice(coils);
     return null;
   }
 
-  function questionDeviceCoil() {
-    const devices = db.devices.filter((d) => compatibleCoils(d).length);
+  function questionDeviceCoil(devices) {
     if (!devices.length || db.coils.length < 2) return null;
     const d = pick(devices);
-    const correct = pick(compatibleCoils(d));
+    const good = compatibleCoils(d);
+    const correct = pick(good);
     const wrong = sample(db.coils.filter((c) => !(d.coils || []).includes(c.id)), 3);
     return {
       text: `Какой картридж подходит к ${deviceLabel(d)}?`,
       image: d.image,
       options: shuffle([correct, ...wrong]).map((c) => ({ id: c.id, label: `${coilLabel(c)} · ${money(c.price)}` })),
       correct: correct.id,
-      explain: `Для ${deviceLabel(d)} подходят: ${sortCoils(compatibleCoils(d)).map(coilLabel).join(", ")}.`
+      explain: `Для ${deviceLabel(d)} подходят: ${sortCoils(good).map(coilLabel).join(", ")}.`
     };
   }
 
-  function questionCoilDevice() {
-    const coils = db.coils.filter((c) => compatibleDevices(c).length);
+  function questionCoilDevice(coils) {
     if (!coils.length || db.devices.length < 2) return null;
     const c = pick(coils);
     const good = compatibleDevices(c);

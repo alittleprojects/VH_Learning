@@ -64,15 +64,15 @@
     return btoa(bin);
   }
 
-  const rawUrl = () => `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.path}?cb=${now()}`;
+  const rawUrl = () => `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.path}`;
   const apiUrl = () => `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path.split("/").map(encodeURIComponent).join("/")}`;
   async function timed(url, opts, ms) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 9000);
-    try { return await fetch(url, Object.assign({}, opts, { signal: c.signal, cache: "no-store" })); }
+    try { return await fetch(url, { cache: "no-store", ...opts, signal: c.signal }); }
     finally { clearTimeout(t); }
   }
-  async function fetchRemote(ms) {
-    const r = await timed(rawUrl(), { method: "GET" }, ms);
+  async function fetchRemote(url, ms, cache) {
+    const r = await timed(url, { cache }, ms);
     if (!r.ok) throw new Error(`Файл недоступен (${r.status})`);
     return parseCatalog(await r.text());
   }
@@ -178,12 +178,18 @@
     }, 9000);
   }
 
+  let pulling = null;
   async function pull(initial) {
     if (!canRead() || document.hidden) return;
     if (!initial && !cfg.autoPull) return;
+    const url = rawUrl();
+    if (pulling?.url === url) return;
+    const request = { url };
+    pulling = request;
     if (!initial) setStatus("syncing");
     try {
-      const remote = await fetchRemote(initial ? 6000 : 9000);
+      const remote = await fetchRemote(url, initial ? 6000 : 9000, "no-cache");
+      if (pulling !== request || rawUrl() !== url) return;
       const local = readLocal();
       if (!valid(local)) { applyRemote(remote, true); setStatus("ok"); return; }
       const rs = stamp(remote), ls = stamp(local);
@@ -191,8 +197,11 @@
       setStatus("ok");
       if (ls > rs && canWrite() && cfg.autoPush) queuePush();
     } catch (e) {
+      if (pulling !== request || rawUrl() !== url) return;
       if (!navigator.onLine) { setStatus("offline", "Нет сети"); }
       else { setStatus(initial ? "local" : "error", e.message); if (!initial) note(`Проверка не удалась: ${e.message}`, "err"); }
+    } finally {
+      if (pulling === request) pulling = null;
     }
   }
   function watch() {
@@ -352,7 +361,7 @@
     $("clGet").addEventListener("click", async () => {
       if (!canRead()) return toast("Укажите репозиторий");
       setStatus("syncing");
-      try { applyRemote(await fetchRemote(9000)); } catch (e) { setStatus("error", e.message); note(`Не удалось забрать: ${e.message}`, "err"); }
+      try { applyRemote(await fetchRemote(`${rawUrl()}?cb=${now()}`, 9000, "no-store")); } catch (e) { setStatus("error", e.message); note(`Не удалось забрать: ${e.message}`, "err"); }
     });
     $("clTest").addEventListener("click", async () => {
       if (!canWrite()) return toast("Нужен токен");
