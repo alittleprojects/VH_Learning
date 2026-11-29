@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T12:53:35.784Z",
+    "updatedAt": "2026-11-29T13:07:28.179Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -580,12 +580,12 @@ window.CATALOG_DATA = {
     {
       "id": "dev-manto-nano",
       "brand": "Rincoe",
-      "model": "Manto Nano 2",
+      "model": "Manto Nano Pro 2",
       "type": "POD",
       "price": 1190,
       "description": "Бюджетный POD.",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Rincoe/manto_nano_pro2-converted.webp",
       "coils": [
         "rincoe-manto-08"
       ],
@@ -1280,7 +1280,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Rincoe/manto_aio-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1293,7 +1293,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Rincoe/manto-aio_plus-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1306,7 +1306,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Rincoe/manto_aio_ultra-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1319,7 +1319,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/Rincoe/manto_aio_pro-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
