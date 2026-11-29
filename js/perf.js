@@ -107,6 +107,7 @@
     .bt-search input{width:100%;padding:12px 42px 12px 40px;border:2px solid var(--line2);background:var(--bg);
       color:var(--fg);font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
     .bt-search input::placeholder{color:var(--dim2)}
+    .bt-search input::-webkit-search-cancel-button{display:none}
     .bt-search input:focus{outline:none;border-color:var(--fg)}
     .bt-clr{position:absolute;right:8px;background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px;padding:6px}
     .bt-clr:hover{color:var(--fg)}
@@ -263,6 +264,9 @@
       .bt-root{margin:-14px -14px 0;padding:16px 14px 0}
       .bt-bar{position:static;padding:10px 0}
       .bt-search{min-width:100%;order:-1}
+      .bt-search input{font-size:16px}
+      .bt-search input::placeholder{font-size:12.5px}
+      .bt-clr{right:2px;min-width:44px;min-height:44px}
       .bt-cnt{margin-left:0;width:100%}
       .bt-sel{flex:1;max-width:none;min-width:0}
       .bt-brands{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px}

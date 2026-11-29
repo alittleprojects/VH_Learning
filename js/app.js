@@ -254,7 +254,7 @@
   }
 
   function renderCatalog() {
-    if (!catalogGrid) return;
+    if (!catalogGrid || catalogGrid.hasAttribute("data-bt-legacy")) return;
     const q = (searchInput?.value || "").trim().toLowerCase();
 
     if (view === "devices") {

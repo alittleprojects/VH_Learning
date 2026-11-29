@@ -126,12 +126,12 @@
     <div class="bt-bar" id="btBar">
       <div class="bt-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
-        <input id="btQ" type="search" placeholder="ПОИСК ПО КАТАЛОГУ…" autocomplete="off" spellcheck="false">
-        <button class="bt-clr" id="btQC" type="button" hidden>✕</button>
+        <input id="btQ" type="search" aria-label="Поиск по каталогу" placeholder="ПОИСК ПО КАТАЛОГУ…" autocomplete="off" spellcheck="false">
+        <button class="bt-clr" id="btQC" type="button" aria-label="Очистить поиск" hidden>✕</button>
       </div>
       <div class="bt-pills" id="btKind"><button type="button" data-k="devices">УСТРОЙСТВА</button><button type="button" data-k="coils"></button></div>
-      <select class="bt-sel" id="btSort"></select>
-      <div class="bt-pills bt-pills--ic" id="btView"><button type="button" data-v="grid">▦</button><button type="button" data-v="list">☰</button></div>
+      <select class="bt-sel" id="btSort" aria-label="Сортировка"></select>
+      <div class="bt-pills bt-pills--ic" id="btView"><button type="button" data-v="grid" aria-label="Плитка">▦</button><button type="button" data-v="list" aria-label="Список">☰</button></div>
       <button class="bt-ib" id="btHit" type="button">ХИТ</button>
       <button class="bt-ib" id="btReset" type="button">СБРОС</button>
       <span class="bt-cnt" id="btCnt"></span>
@@ -264,9 +264,10 @@
     $("btKind").querySelector('[data-k="coils"]').textContent = nomU(sup);
     if ($("btQ").value !== S.q) $("btQ").value = S.q;
     $("btQC").hidden = !S.q;
-    [...$("btKind").children].forEach((b) => b.classList.toggle("on", b.dataset.k === k));
-    [...$("btView").children].forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
+    [...$("btKind").children].forEach((b) => b.setAttribute("aria-pressed", b.classList.toggle("on", b.dataset.k === k)));
+    [...$("btView").children].forEach((b) => b.setAttribute("aria-pressed", b.classList.toggle("on", b.dataset.v === S.view)));
     $("btHit").classList.toggle("on", S.hit);
+    $("btHit").setAttribute("aria-pressed", S.hit);
     $("btHit").hidden = k !== "devices";
 
     const sorts = [["az", "А → Я"], ["za", "Я → А"], ["cheap", "ЦЕНА ↑"], ["rich", "ЦЕНА ↓"], ["hot", "СНАЧАЛА ХИТ"], ["fresh", "СНАЧАЛА НОВЫЕ"], ["links", "БОЛЬШЕ СВЯЗЕЙ"]];
@@ -420,6 +421,7 @@
   }
   function goBrand(name) { if (S.brand === name) return scrollTop(); S.brand = name; limit = PAGE; render(); syncHash(true); scrollTop(); }
   function backToBrands() {
+    clearTimeout(qT);
     scrollTo({ top: 0, behavior: "smooth" });
     if (depth() > 0) {
       let popped = false;
@@ -448,7 +450,7 @@
 
   let qT = 0;
   $("btQ").addEventListener("input", (e) => { const v = e.target.value; clearTimeout(qT); qT = setTimeout(() => { S.q = v; P ? P.frame(() => update()) : update(); }, 110); });
-  $("btQC").addEventListener("click", () => { S.q = ""; update(); $("btQ").focus(); });
+  $("btQC").addEventListener("click", () => { clearTimeout(qT); S.q = ""; update(); $("btQ").focus(); });
   $("btKind").addEventListener("click", (e) => {
     const b = e.target.closest("[data-k]");
     if (!b || S.kind === b.dataset.k) return;
@@ -469,7 +471,7 @@
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
     if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("btQ").focus(); $("btQ").select(); return; }
-    if (e.key === "Escape") { if (S.q) { S.q = ""; update(); return; } if (S.brand) backToBrands(); }
+    if (e.key === "Escape") { if (S.q || $("btQ").value) { clearTimeout(qT); S.q = ""; update(); return; } if (S.brand) backToBrands(); }
   });
   window.addEventListener("popstate", () => { applyHash(); render(); measure(); });
 

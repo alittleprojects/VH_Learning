@@ -14,6 +14,7 @@
 
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/item.css" />
+  <link rel="preload" as="script" href="js/item.js" />
 </head>
 <body class="item-page">
 
@@ -41,10 +42,10 @@
 
 <div id="lightbox" class="lightbox" hidden>
   <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Закрыть">✕</button>
-  <img id="lightboxImg" src="" alt="Фото товара" />
+  <img id="lightboxImg" alt="Фото товара" />
 </div>
 
-<<script src="data/catalog.js"></script>
+<script src="data/catalog.js"></script>
 <script src="js/labels.js"></script>
 <script src="js/photo-fix.js"></script>
 <script src="js/cloud.js" data-app="js/item.js" data-extra="js/peeker.js"></script>

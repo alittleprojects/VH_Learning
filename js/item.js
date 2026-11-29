@@ -191,7 +191,7 @@
         <div class="stage reveal">
           ${isDevice && item.popular ? `<span class="stage-badge">ХИТ продаж</span>` : ""}
           ${imageSrc
-            ? `<img id="stageImg" src="${esc(imageSrc)}" alt="${esc(fullTitle)}" />`
+            ? `<img id="stageImg" src="${esc(imageSrc)}" alt="${esc(fullTitle)}" fetchpriority="high" />`
             : `<div class="stage-empty"><b>${esc(title)}</b><span>Фото не добавлено</span></div>`}
           ${imageSrc ? `<button id="zoomBtn" class="zoom-hint" type="button">🔍 Увеличить</button>` : ""}
         </div>
@@ -313,8 +313,11 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeLightbox();
-    if ($("lightbox") && !$("lightbox").hidden) return;
+    if ($("lightbox") && !$("lightbox").hidden) {
+      if (e.key === "Escape") closeLightbox();
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === "ArrowLeft") document.querySelector(".pager-link.prev")?.click();
     if (e.key === "ArrowRight") document.querySelector(".pager-link.next")?.click();
   });
