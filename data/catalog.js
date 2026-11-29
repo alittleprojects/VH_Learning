@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-28T21:24:06.984Z",
+    "updatedAt": "2026-11-29T11:40:09.098Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1215,7 +1215,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/drag_s.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1572,7 +1572,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/argus_g3.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1633,7 +1633,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/drag_s2.webp",
       "coils": [
         "pnp-x-03"
       ],
