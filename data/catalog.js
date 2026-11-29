@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T11:40:09.098Z",
+    "updatedAt": "2026-11-29T12:04:24.060Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -1126,7 +1126,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/vmate_pro-converted.webp",
       "coils": [
         "vthru-07",
         "vthru-12",
@@ -1143,7 +1143,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/vmate_max-converted.webp",
       "coils": [
         "coil-1795029965989-611b2",
         "vthru-07",
@@ -1161,7 +1161,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/vmate_i2-converted.webp",
       "coils": [
         "coil-1795029965989-611b2",
         "vthru-07",
@@ -1179,7 +1179,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/vmate_pro2-converted.webp",
       "coils": [
         "coil-1795029965989-611b2",
         "vthru-07",
@@ -1197,7 +1197,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/vmate_mini-converted.webp",
       "coils": [
         "coil-1795029965989-611b2",
         "vthru-07",
@@ -1228,7 +1228,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/drag_x-converted.webp",
       "coils": [],
       "support": "coil",
       "supportSrc": "auto"
@@ -1585,7 +1585,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/argus_pod-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1616,13 +1616,13 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/VooPoo/vthru-converted.webp",
       "coils": [
         "vthru-07",
         "coil-1795892716780-cf8c5",
         "vthru-12"
       ],
-      "support": "coil",
+      "support": "cartridge",
       "supportSrc": "user"
     },
     {
