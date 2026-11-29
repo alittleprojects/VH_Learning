@@ -55,7 +55,7 @@
     });
   }
 
-  /* ---------- стили отдаются до первой отрисовки ---------- */
+  /* ---------- стили до первой отрисовки ---------- */
   const st = document.createElement("style");
   st.id = "btStyles";
   st.textContent = `
@@ -139,6 +139,7 @@
     .bt-brands{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:12px;margin-bottom:34px}
     .bt-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;
       min-height:262px;padding:20px 18px;text-align:left;cursor:pointer;overflow:hidden;
+      container-type:inline-size;
       border:2px solid var(--line2);background:var(--tile);color:var(--fg);
       transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s,background .16s,color .16s,border-color .16s;
       animation:btIn .45s cubic-bezier(.2,.8,.25,1) both}
@@ -149,34 +150,40 @@
       background:var(--fg);color:var(--bg);border-color:var(--fg)}
     .bt-tile:hover::before{background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(128,128,128,.22) 7px 8px)}
     .bt-tile:active{transform:none;box-shadow:none}
-    .bt-mono{position:relative;font-size:clamp(54px,7.4vw,92px);font-weight:900;line-height:.82;letter-spacing:-.06em}
+    .bt-mono{position:relative;font-size:clamp(48px,7.4vw,92px);font-weight:900;line-height:.82;letter-spacing:-.06em}
     .bt-tname{position:relative;margin-top:10px;font-size:10px;font-weight:900;letter-spacing:.18em;
-      text-transform:uppercase;color:var(--dim);transition:color .16s}
+      text-transform:uppercase;color:var(--dim);transition:color .16s;overflow-wrap:anywhere}
     .bt-tile:hover .bt-tname{color:var(--bg);opacity:.72}
     .bt-tnum{position:relative;display:flex;align-items:flex-end;gap:10px;margin-top:auto;padding-top:22px}
     .bt-tnum b{font-size:44px;font-weight:900;line-height:.82;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
     .bt-tnum span{padding-bottom:3px;font-size:9.5px;font-weight:900;letter-spacing:.16em;line-height:1.4;color:var(--dim);transition:color .16s}
     .bt-tile:hover .bt-tnum span{color:var(--bg);opacity:.72}
     .bt-tmeta{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-    .bt-tag{padding:4px 8px;border:1.5px solid currentColor;font-size:9px;font-weight:900;letter-spacing:.12em;opacity:.72}
+    .bt-tag{padding:4px 8px;border:1.5px solid currentColor;font-size:9px;font-weight:900;letter-spacing:.12em;opacity:.72;white-space:nowrap}
     .bt-tile.inv{background:var(--invbg);color:var(--invfg);border-color:var(--invbg)}
     .bt-tile.inv::before{background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(128,128,128,.16) 7px 8px)}
     .bt-tile.inv .bt-tname,.bt-tile.inv .bt-tnum span{color:var(--invfg);opacity:.66}
     .bt-tile.inv:hover{background:var(--bg);color:var(--fg);border-color:var(--fg);box-shadow:9px 9px 0 var(--fg)}
     .bt-tile.inv:hover .bt-tname,.bt-tile.inv:hover .bt-tnum span{color:var(--fg);opacity:.72}
-    .bt-alltxt{position:relative;font-size:clamp(26px,3.2vw,38px);font-weight:900;line-height:.9;letter-spacing:-.035em;text-transform:uppercase}
+    .bt-alltxt{position:relative;max-width:100%;overflow-wrap:break-word;word-break:normal;hyphens:none;
+      font-size:clamp(15px,2vw,22px);font-weight:900;line-height:.94;letter-spacing:-.04em;text-transform:uppercase}
+    @supports (font-size:1cqw){
+      .bt-alltxt{font-size:clamp(14px,11.5cqw,32px)}
+      .bt-mono{font-size:clamp(44px,32cqw,92px)}
+    }
 
     .bt-sechead{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--fg)}
     .bt-sechead h3{margin:0;font-size:15px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
-    .bt-sechead span{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--dim)}
+    .bt-sechead span{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--dim);white-space:nowrap}
 
     .bt-bhero{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:20px;margin-bottom:22px;
       border:2px solid var(--fg);background:var(--tile);position:relative;overflow:hidden}
     .bt-bhero::before{content:"";position:absolute;inset:0;pointer-events:none;
       background:repeating-linear-gradient(45deg,transparent 0 7px,var(--hatch) 7px 8px)}
-    .bt-bhero .bt-mono{font-size:clamp(48px,6vw,76px)}
+    .bt-bhero .bt-mono{font-size:clamp(44px,6vw,76px)}
     .bt-bhero-t{position:relative;flex:1;min-width:190px}
-    .bt-bhero-t h2{margin:0;font-size:clamp(26px,4vw,44px);font-weight:900;letter-spacing:-.04em;line-height:.95;text-transform:uppercase}
+    .bt-bhero-t h2{margin:0;font-size:clamp(24px,4vw,44px);font-weight:900;letter-spacing:-.04em;line-height:.95;
+      text-transform:uppercase;overflow-wrap:anywhere}
     .bt-bhero-t p{margin:9px 0 0;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;line-height:1.7}
     .bt-back{position:relative;padding:12px 17px;border:2px solid var(--fg);background:var(--bg);color:var(--fg);
       font-size:11px;font-weight:900;letter-spacing:.12em;cursor:pointer;transition:.14s;white-space:nowrap}
@@ -261,6 +268,7 @@
       .bt-brands{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px}
       .bt-tile{min-height:196px;padding:15px 13px}
       .bt-tnum b{font-size:34px}
+      .bt-alltxt{font-size:clamp(13px,3.6vw,18px)}
       .bt-grid{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:10px}
       .bt-card{contain-intrinsic-size:164px 330px}
       .bt-photo{height:158px}.bt-photo img{padding:12px}.bt-photo b{font-size:15px}
@@ -271,6 +279,9 @@
       .bt-status{margin:26px -14px 0;padding:12px 14px;gap:9px}
       .bt-status span:nth-child(2){margin-left:0}
       .bt-rlinks{display:none}
+    }
+    @media (max-width:820px) and (min-width:0){
+      @supports (font-size:1cqw){ .bt-alltxt{font-size:clamp(13px,11.5cqw,24px)} }
     }
     @media (prefers-reduced-motion:reduce){
       .bt-tile,.bt-card,.bt-row{animation:none!important;transition:none!important}
