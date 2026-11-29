@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T18:18:49.786Z",
+    "updatedAt": "2026-11-29T18:36:44.904Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -961,7 +961,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_e40_0.3 (1).webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -973,7 +973,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_e40_0.45.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -985,7 +985,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/voopoo/argus_e40_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     }
