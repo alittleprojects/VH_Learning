@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T12:04:24.060Z",
+    "updatedAt": "2026-11-29T12:22:36.506Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -515,7 +515,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/luxe_q2se-converted.webp",
       "coils": [
         "luxe-q-08",
         "luxe-q-12"
@@ -1074,7 +1074,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/apex-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1087,7 +1087,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/veco_go-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1100,7 +1100,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/eco_nano-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1113,7 +1113,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/luxe_qs-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1423,7 +1423,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/GeekVape/aegis_b100-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "user"
@@ -1436,7 +1436,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/GeekVape/wenax_q_ultra-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "user"
@@ -1449,7 +1449,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/GeekVape/sonder_q2-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1462,7 +1462,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/GeekVape/hero_q-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1475,7 +1475,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/GeekVape/wenax_q_mini-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1488,7 +1488,7 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "popular": false,
-      "image": "",
+      "image": "images/devices/GeekVape/aegis_nano2-converted.webp",
       "coils": [],
       "support": "cartridge",
       "supportSrc": "auto"
