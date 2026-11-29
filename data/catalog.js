@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T18:09:32.913Z",
+    "updatedAt": "2026-11-29T18:18:49.786Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -397,7 +397,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 370,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/b_1.2.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -950,6 +950,42 @@ window.CATALOG_DATA = {
       "price": 0,
       "description": "",
       "image": "images/coils/GeekVape/q_0.8_3ml.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795976227502-e7d5b",
+      "brand": "VOOPOO",
+      "name": "Argus E40",
+      "resistance": "0.3Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795976244505-e7f62",
+      "brand": "VOOPOO",
+      "name": "Argus E40",
+      "resistance": "0.45Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1795976259723-79ae6",
+      "brand": "VOOPOO",
+      "name": "Argus E40",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
       "part": "cartridge",
       "partSrc": "auto"
     }
@@ -2323,6 +2359,23 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/Brusko/minican_pro5-converted.webp",
       "coils": [],
+      "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1795976296095-f5663",
+      "brand": "VOOPOO",
+      "model": "Argus E40",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/VooPoo/argus_e40.webp",
+      "coils": [
+        "coil-1795976227502-e7d5b",
+        "coil-1795976244505-e7f62",
+        "coil-1795976259723-79ae6"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     }
