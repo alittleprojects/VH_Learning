@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-29T20:06:55.810Z",
+    "updatedAt": "2026-11-30T21:02:20.092Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -144,8 +144,8 @@ window.CATALOG_DATA = {
       "resistance": "0.3Ω",
       "type": "испаритель",
       "price": 390,
-      "image": "",
-      "description": "Старая платформа PnP. НЕ совместим с PnP-X Pod!",
+      "description": "",
+      "image": "images/coils/voopoo/vm1.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -673,7 +673,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/j_0.4.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -685,7 +685,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/j_0.6.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -987,6 +987,54 @@ window.CATALOG_DATA = {
       "description": "",
       "image": "images/coils/voopoo/argus_e40_0.6.webp",
       "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796071002265-81e5b",
+      "brand": "VOOPOO",
+      "name": "PnP-VM3",
+      "resistance": "0.45Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/voopoo/vm3.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796071061331-da523",
+      "brand": "VOOPOO",
+      "name": "PnP-VM4",
+      "resistance": "0.6Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/voopoo/vm4.png",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796071108404-b37d7",
+      "brand": "VOOPOO",
+      "name": "PnP-VM5",
+      "resistance": "0.2Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/voopoo/vm5.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796071144867-cd111",
+      "brand": "VOOPOO",
+      "name": "PnP-VM6",
+      "resistance": "0.15Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/voopoo/vm6.webp",
+      "part": "coil",
       "partSrc": "auto"
     }
   ],
@@ -1765,7 +1813,11 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795959429492-1ac83",
         "coil-1795959467832-7e276",
-        "coil-1795959493810-ed2dd"
+        "coil-1795959493810-ed2dd",
+        "coil-1796071002265-81e5b",
+        "coil-1796071061331-da523",
+        "coil-1796071108404-b37d7",
+        "pnp-vm1"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1782,7 +1834,12 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795959429492-1ac83",
         "coil-1795959467832-7e276",
-        "coil-1795959493810-ed2dd"
+        "coil-1795959493810-ed2dd",
+        "coil-1796071002265-81e5b",
+        "coil-1796071061331-da523",
+        "coil-1796071108404-b37d7",
+        "coil-1796071144867-cd111",
+        "pnp-vm1"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1799,7 +1856,11 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795959429492-1ac83",
         "coil-1795959467832-7e276",
-        "coil-1795959493810-ed2dd"
+        "coil-1795959493810-ed2dd",
+        "coil-1796071002265-81e5b",
+        "coil-1796071061331-da523",
+        "coil-1796071108404-b37d7",
+        "pnp-vm1"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1816,7 +1877,12 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795959429492-1ac83",
         "coil-1795959467832-7e276",
-        "coil-1795959493810-ed2dd"
+        "coil-1795959493810-ed2dd",
+        "coil-1796071002265-81e5b",
+        "coil-1796071061331-da523",
+        "coil-1796071108404-b37d7",
+        "coil-1796071144867-cd111",
+        "pnp-vm1"
       ],
       "support": "coil",
       "supportSrc": "auto"
@@ -1831,7 +1897,12 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/VooPoo/drag_h40.webp",
       "coils": [
-        "coil-1795959493810-ed2dd"
+        "coil-1795959493810-ed2dd",
+        "coil-1795959467832-7e276",
+        "coil-1796071002265-81e5b",
+        "coil-1796071061331-da523",
+        "coil-1796071108404-b37d7",
+        "pnp-vm1"
       ],
       "support": "coil",
       "supportSrc": "auto"
