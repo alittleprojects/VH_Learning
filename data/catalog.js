@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-30T21:02:20.092Z",
+    "updatedAt": "2026-11-30T21:30:12.375Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -637,7 +637,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/p_0.15.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -649,7 +649,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/p_0.2.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -661,7 +661,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/GeekVape/p_0.4.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -2103,7 +2103,10 @@ window.CATALOG_DATA = {
       "coils": [
         "coil-1795961276423-989e4",
         "coil-1795975257438-6d15e",
-        "coil-1795975278499-8c24a"
+        "coil-1795975278499-8c24a",
+        "geek-q-06",
+        "geek-q-08",
+        "geek-q-12"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
