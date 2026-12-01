@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-01T19:17:56.191Z",
+    "updatedAt": "2026-12-01T19:18:34.428Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -2617,7 +2617,8 @@ window.CATALOG_DATA = {
         "gtx-06",
         "coil-1796152360384-e8434",
         "coil-1796152374612-5473a",
-        "coil-1796152403487-6d741"
+        "coil-1796152403487-6d741",
+        "coil-1795209676901-9ca21"
       ],
       "support": "cartridge",
       "supportSrc": "user"
