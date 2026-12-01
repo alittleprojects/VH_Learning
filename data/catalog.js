@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-01T19:18:34.428Z",
+    "updatedAt": "2026-12-01T19:57:24.676Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -793,7 +793,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/p-1.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -805,7 +805,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/p-2.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -817,7 +817,7 @@ window.CATALOG_DATA = {
       "type": "испаритель",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/p-3.webp",
       "part": "coil",
       "partSrc": "auto"
     },
