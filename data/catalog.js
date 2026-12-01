@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-11-30T21:30:12.375Z",
+    "updatedAt": "2026-12-01T19:17:56.191Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент."
   },
   "coils": [
@@ -62,30 +62,6 @@ window.CATALOG_DATA = {
       "price": 370,
       "description": "Самая тугая затяжка. Максимальная экономия жидкости.",
       "image": "images/coils/xros_1.2.jpeg",
-      "part": "cartridge",
-      "partSrc": "auto"
-    },
-    {
-      "id": "luxe-q-08",
-      "brand": "Vaporesso",
-      "name": "Luxe Q / Q2 Cartridge",
-      "resistance": "0.8Ω",
-      "type": "картридж",
-      "price": 430,
-      "image": "",
-      "description": "MTL-картридж для линейки Luxe Q.",
-      "part": "cartridge",
-      "partSrc": "auto"
-    },
-    {
-      "id": "luxe-q-12",
-      "brand": "Vaporesso",
-      "name": "Luxe Q / Q2 Cartridge",
-      "resistance": "1.2Ω",
-      "type": "картридж",
-      "price": 430,
-      "image": "",
-      "description": "Тугая MTL-затяжка.",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -745,7 +721,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/vaporesso/apex_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -757,7 +733,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/vaporesso/apex_0.8.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -769,7 +745,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/vaporesso/eco_0.8.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -781,7 +757,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/vaporesso/eco_1.2.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -793,7 +769,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/vaporesso/veco_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -805,7 +781,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/vaporesso/veco_0.8.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -853,7 +829,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/racer_0.4.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -865,7 +841,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/racer_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -877,7 +853,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/racer_0.8.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1036,6 +1012,150 @@ window.CATALOG_DATA = {
       "image": "images/coils/voopoo/vm6.webp",
       "part": "coil",
       "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796145012088-7199c",
+      "brand": "Smoant",
+      "name": "K-1 Coil",
+      "resistance": "0.3Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/k-1.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796145079551-cbc01",
+      "brand": "Smoant",
+      "name": "K-2 Coil",
+      "resistance": "0.4Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/k-2.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796145101337-ea85b",
+      "brand": "Smoant",
+      "name": "K-3 Coil",
+      "resistance": "0.6Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/k-3.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796145140193-d5a94",
+      "brand": "Smoant",
+      "name": "K-4 Coil",
+      "resistance": "0.2Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/k-4.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796145168878-c37e1",
+      "brand": "Smoant",
+      "name": "K-5 Coil",
+      "resistance": "0.15Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/k-5.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796151214518-3833d",
+      "brand": "Vaporesso",
+      "name": "Luxe Q",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_q_0.6.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796151253505-1e20c",
+      "brand": "Vaporesso",
+      "name": "Luxe Q",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_q_0.8.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796151298490-06683",
+      "brand": "Vaporesso",
+      "name": "Luxe Q 3ml",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_q_0.6_3ml.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796151328344-d9ecb",
+      "brand": "Vaporesso",
+      "name": "Luxe Q 3ml",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_q_0.8_3ml.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796152360384-e8434",
+      "brand": "Vaporesso",
+      "name": "Luxe X",
+      "resistance": "0.4Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_x_0.4.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796152374612-5473a",
+      "brand": "Vaporesso",
+      "name": "Luxe X",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_x_0.6.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796152403487-6d741",
+      "brand": "Vaporesso",
+      "name": "Luxe X",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/vaporesso/luxe_x_0.8.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
     }
   ],
   "devices": [
@@ -1057,7 +1177,7 @@ window.CATALOG_DATA = {
         "coil-1794770397313-046f7"
       ],
       "support": "cartridge",
-      "supportSrc": "auto"
+      "supportSrc": "user"
     },
     {
       "id": "dev-luxe-q2-se",
@@ -1069,8 +1189,10 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/luxe_q2se-converted.webp",
       "coils": [
-        "luxe-q-08",
-        "luxe-q-12"
+        "coil-1796151214518-3833d",
+        "coil-1796151253505-1e20c",
+        "coil-1796151298490-06683",
+        "coil-1796151328344-d9ecb"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1617,7 +1739,13 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/knight_aio-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796145012088-7199c",
+        "coil-1796145079551-cbc01",
+        "coil-1796145101337-ea85b",
+        "coil-1796145140193-d5a94",
+        "coil-1796145168878-c37e1"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1630,7 +1758,13 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/pasito_3-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796145012088-7199c",
+        "coil-1796145079551-cbc01",
+        "coil-1796145101337-ea85b",
+        "coil-1796145140193-d5a94",
+        "coil-1796145168878-c37e1"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -1708,7 +1842,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/luxe_qs-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796151214518-3833d",
+        "coil-1796151253505-1e20c",
+        "coil-1796151298490-06683",
+        "coil-1796151328344-d9ecb"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -1968,7 +2107,13 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/knight80-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796145012088-7199c",
+        "coil-1796145079551-cbc01",
+        "coil-1796145101337-ea85b",
+        "coil-1796145140193-d5a94",
+        "coil-1796145168878-c37e1"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -2378,7 +2523,13 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/pasito2-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796145012088-7199c",
+        "coil-1796145079551-cbc01",
+        "coil-1796145101337-ea85b",
+        "coil-1796145140193-d5a94",
+        "coil-1796145168878-c37e1"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -2449,6 +2600,71 @@ window.CATALOG_DATA = {
         "coil-1795976259723-79ae6"
       ],
       "support": "cartridge",
+      "supportSrc": "auto"
+    },
+    {
+      "id": "dev-1796149817489-ec96f",
+      "brand": "Vaporesso",
+      "model": "Luxe X",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/luxe_x.webp",
+      "coils": [
+        "coil-1795209729403-2a506",
+        "coil-1795209699560-c1f9f",
+        "gtx-06",
+        "coil-1796152360384-e8434",
+        "coil-1796152374612-5473a",
+        "coil-1796152403487-6d741"
+      ],
+      "support": "cartridge",
+      "supportSrc": "user"
+    },
+    {
+      "id": "dev-1796149834237-a5681",
+      "brand": "Vaporesso",
+      "model": "Luxe XR",
+      "type": "Pod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/luxe_xr.webp",
+      "coils": [
+        "coil-1795209729403-2a506",
+        "coil-1795209699560-c1f9f",
+        "gtx-06",
+        "coil-1795209676901-9ca21",
+        "coil-1796152360384-e8434",
+        "coil-1796152374612-5473a",
+        "coil-1796152403487-6d741"
+      ],
+      "support": "coil",
+      "supportSrc": "user"
+    },
+    {
+      "id": "dev-1796149923970-e29e9",
+      "brand": "Vaporesso",
+      "model": "Luxe XR Max",
+      "type": "Pod-Mod",
+      "price": 0,
+      "description": "",
+      "popular": false,
+      "image": "images/devices/luxe_xr_max.webp",
+      "coils": [
+        "coil-1795209627050-9c4b3",
+        "coil-1795209648984-cb7c7",
+        "gtx-03",
+        "gtx-06",
+        "coil-1795209676901-9ca21",
+        "coil-1795209699560-c1f9f",
+        "coil-1795209729403-2a506",
+        "coil-1796152360384-e8434",
+        "coil-1796152374612-5473a",
+        "coil-1796152403487-6d741"
+      ],
+      "support": "coil",
       "supportSrc": "auto"
     }
   ]
