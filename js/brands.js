@@ -11,6 +11,7 @@
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
   const norm = (s) => String(s || "").toLowerCase().replace(/ё/g, "е");
   const pad = (n) => String(n).padStart(2, "0");
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const money = (n) => { const v = Number(n || 0); return v ? `${v.toLocaleString("ru-RU")} ₽` : "ЦЕНА НЕ УКАЗАНА"; };
   const resNum = (r) => { const m = String(r || "").match(/\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : 999; };
   const fmtRes = (r) => {
@@ -47,20 +48,18 @@
   const brandSup = (n) => L ? L.brandKind(n) : "part";
   const poolSup = () => L ? L.poolKind() : "part";
 
-  /* провайдеры дополнительных разделов (кальяны, чаши) */
   const PROV = Object.assign({}, EXTRA);
   const KINDS = ["devices", "coils"].concat(Object.keys(PROV).filter((k) => PROV[k] && PROV[k].make));
+  const isFlat = (k) => Boolean(PROV[k]);
   function units(k) {
     if (k === "devices") return [nomU("device"), genU("device")];
     if (k === "coils") { const s = poolSup(); return [nomU(s), genU(s)]; }
-    const p = PROV[k];
-    return [p.unitNom || "ПОЗИЦИИ", p.unitGen || "ПОЗИЦИЙ"];
+    return [PROV[k].unitNom || "ПОЗИЦИИ", PROV[k].unitGen || "ПОЗИЦИЙ"];
   }
   function countU(k, n) {
     if (k === "devices") return cntU(n, "device");
     if (k === "coils") return cntU(n, poolSup());
-    const p = PROV[k];
-    return p.cnt ? p.cnt(n) : cntU(n, "piece");
+    return PROV[k].cnt ? PROV[k].cnt(n) : cntU(n, "piece");
   }
 
   const INIT = { vaporesso: "VP", voopoo: "VO", geekvape: "GV", rincoe: "RC", smoant: "SM", brusko: "BR", lostvape: "LV", plonq: "PL", smok: "SK", joyetech: "JT", elfbar: "EB", darkside: "DS", hoob: "HB", mattpear: "MP", alphahookah: "AH", dsh: "DH", union: "UN", zeus: "ZS", craft: "CR", kolba: "KL", upgradeform: "UF", oblako: "OB", moon: "MN", werkbund: "WB", gusto: "GS", ceramo: "CE", nano: "NN" };
@@ -103,26 +102,22 @@
       if (!devOf.has(cid)) devOf.set(cid, []);
       devOf.get(cid).push(d);
     }));
-
     const base = (x, kind, o) => {
       const title = o.title, m = String(x.id || "").match(/-(\d{13})-/);
       const src = x.image ? imgUrl(x.image) : (o.art || "");
       return {
-        id: x.id, kind, brand: x.brand || "БЕЗ БРЕНДА", title,
-        label: `${x.brand || ""} ${title}`.trim(),
-        key: norm(`${x.brand || ""} ${title}`),
+        id: x.id, kind, raw: x, brand: x.brand || "БЕЗ БРЕНДА", title,
+        label: `${x.brand || ""} ${title}`.trim(), key: norm(`${x.brand || ""} ${title}`),
         price: Number(x.price || 0), type: o.type || "", image: x.image || "", src,
         popular: !!x.popular, n: o.n || 0, rel: o.rel || "", badge: o.badge || "",
         res: o.res || 0, fresh: m ? Number(m[1]) : 0, open: !!o.open,
         hay: norm([x.brand, title, o.type, o.hay || "", x.price, x.description].join(" "))
       };
     };
-
     IDX = {};
     IDX.devices = (db.devices || []).map((x) => {
       const rel = (x.coils || []).map((id) => coilMap.get(id)).filter(Boolean);
-      const sup = supOf(x);
-      const names = [...new Set(rel.map((y) => y.name))];
+      const sup = supOf(x), names = [...new Set(rel.map((y) => y.name))];
       return base(x, "devices", {
         title: String(x.model || ""), type: x.type || "", n: rel.length,
         rel: rel.length ? `<b>${rel.length}</b> ${abbr(sup)} · ${esc(names.slice(0, 2).join(", "))}${names.length > 2 ? " +" + (names.length - 2) : ""}` : `<b>СОВМЕСТИМОСТЬ НЕ ЗАПОЛНЕНА</b>`,
@@ -131,31 +126,44 @@
     });
     IDX.coils = (db.coils || []).map((x) => {
       const rel = devOf.get(x.id) || [];
-      const kind = partOf(x);
       return base(x, "coils", {
         title: `${x.name || ""} ${fmtRes(x.resistance)}`.trim(), type: x.type || "", n: rel.length,
         rel: rel.length ? `<b>${rel.length}</b> УСТР. · ${esc(rel.slice(0, 2).map((y) => y.model).join(", "))}${rel.length > 2 ? " +" + (rel.length - 2) : ""}` : `<b>НЕТ ПРИВЯЗАННЫХ УСТРОЙСТВ</b>`,
         badge: cntU(rel.length, "device"), res: resNum(x.resistance),
         hay: rel.map((y) => `${y.brand} ${y.model}`).join(" ") + " " + (x.resistance || "")
       });
-      void kind;
     });
-    Object.keys(PROV).forEach((k) => {
-      const p = PROV[k];
-      IDX[k] = (Array.isArray(db[k]) ? db[k] : []).map((x) => base(x, k, p.make(x)));
-    });
+    Object.keys(PROV).forEach((k) => { IDX[k] = (Array.isArray(db[k]) ? db[k] : []).map((x) => base(x, k, PROV[k].make(x))); });
     cardCache.clear(); rowCache.clear(); tileRev = -1;
   }
 
-  const DEF = { brand: null, kind: "devices", q: "", sort: "az", view: "grid", hit: false };
-  let S = { ...DEF }, limit = PAGE;
+  const DEF = { brand: null, kind: "devices", q: "", sort: "az", view: "grid", hit: false, facets: {}, toggles: {}, price: null };
+  let S = JSON.parse(JSON.stringify(DEF)), limit = PAGE;
   let prefs = { kind: "devices", sort: "az", view: "grid" };
-  try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); ["kind", "sort", "view"].forEach((k) => { if (p[k] !== undefined && (KINDS.includes(p[k]) || k !== "kind")) prefs[k] = p[k]; }); } catch {}
+  try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); ["kind", "sort", "view"].forEach((k) => { if (p[k] !== undefined && (k !== "kind" || KINDS.includes(p[k]))) prefs[k] = p[k]; }); } catch {}
   Object.assign(S, prefs);
   if (!KINDS.includes(S.kind)) S.kind = "devices";
   const savePref = () => { prefs = { kind: S.kind, sort: S.sort, view: S.view }; try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} };
   const pool = () => IDX[S.kind] || [];
-  const showcase = () => !S.brand && !S.q.trim();
+  const showcase = () => !isFlat(S.kind) && !S.brand && !S.q.trim();
+
+  function priceBounds() {
+    const p = pool().map((x) => x.price).filter((v) => v > 0);
+    return p.length ? { min: Math.min(...p), max: Math.max(...p) } : { min: 0, max: 0 };
+  }
+  function syncPrice(reset) {
+    const b = priceBounds();
+    if (!S.price || reset) S.price = { min: b.min, max: b.max, on: false };
+    S.price.min = clamp(S.price.min, b.min, b.max);
+    S.price.max = clamp(S.price.max, b.min, b.max);
+    if (S.price.min > S.price.max) S.price.min = S.price.max;
+    if (S.price.min <= b.min && S.price.max >= b.max) S.price.on = false;
+    return b;
+  }
+  function resetFlat() {
+    S.brand = null; S.q = ""; S.hit = false; S.facets = {}; S.toggles = {};
+    syncPrice(true); limit = PAGE; render(); syncHash(false);
+  }
 
   [...host.children].forEach((n) => { n.hidden = true; n.dataset.btLegacy = "1"; });
   const root = document.createElement("div");
@@ -186,15 +194,17 @@
       <div class="bt-bhero">
         <div class="bt-mono" id="btHeroMono"></div>
         <div class="bt-bhero-t"><h2 id="btHeroTitle"></h2><p id="btHeroSub"></p></div>
-        <button class="bt-back" type="button" data-home="1">← ВСЕ БРЕНДЫ</button>
+        <button class="bt-back" type="button" data-home="1" id="btBack">← ВСЕ БРЕНДЫ</button>
       </div>
+      <div id="btFilters"></div>
+      <div id="btActive"></div>
       <div class="bt-stats" id="btStats">
         <span>ПОДХОДИТ <b id="btS1"></b></span><span>В БАЗЕ <b id="btS2"></b></span>
         <span>БРЕНДОВ В ВЫДАЧЕ <b id="btS3"></b></span><span>С ФОТО <b id="btS4"></b></span>
       </div>
       <div class="bt-grid" id="btGrid"></div>
       <div class="bt-list" id="btRows" hidden></div>
-      <div class="bt-empty" id="btEmpty" hidden><b>НИЧЕГО НЕ НАЙДЕНО</b><p id="btEmptyText"></p><button class="bt-btn" type="button" data-home="1">К ПРОИЗВОДИТЕЛЯМ</button></div>
+      <div class="bt-empty" id="btEmpty" hidden><b>НИЧЕГО НЕ НАЙДЕНО</b><p id="btEmptyText"></p><button class="bt-btn" type="button" data-home="1" id="btEmptyBtn">К ПРОИЗВОДИТЕЛЯМ</button></div>
     </div>
     <div class="bt-more" id="btMore" hidden><button class="bt-btn" id="btMoreB" type="button"></button></div>
     <div id="btSentinel" style="height:1px"></div>
@@ -219,7 +229,30 @@
     #btFeat{grid-template-columns:repeat(4,1fr)}
     .bt-alltxt{white-space:nowrap;min-width:0;max-width:100%;overflow:hidden}
     .bt-tile>div{min-width:0;max-width:100%}
-    @media (max-width:820px){#btFeat{grid-template-columns:repeat(2,1fr)}}
+    .bt-filters{display:flex;flex-wrap:wrap;gap:16px;padding:14px;margin-bottom:16px;border:2px solid var(--line2);background:var(--tile);position:relative}
+    .bt-filters::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,transparent 0 8px,var(--hatch) 8px 9px)}
+    .bt-fg{position:relative;min-width:168px;flex:1}
+    .bt-fg h4{margin:0 0 8px;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+    .bt-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:106px;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:var(--fg) var(--tile)}
+    .bt-chips::-webkit-scrollbar{width:8px}
+    .bt-chips::-webkit-scrollbar-track{background:var(--tile);border-left:1px solid var(--line2)}
+    .bt-chips::-webkit-scrollbar-thumb{background:var(--fg);border:2px solid var(--tile)}
+    .bt-chips::-webkit-scrollbar-thumb:hover{background:var(--dim)}
+    .bt-chip{padding:6px 10px;border:1.5px solid var(--line2);background:var(--bg);color:var(--dim);font-size:10.5px;font-weight:800;letter-spacing:.04em;cursor:pointer;transition:.14s;white-space:nowrap}
+    .bt-chip:hover{border-color:var(--fg);color:var(--fg)}
+    .bt-chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+    .bt-chip i{font-style:normal;opacity:.6;margin-left:5px;font-variant-numeric:tabular-nums}
+    .bt-range{display:flex;flex-direction:column;gap:6px}
+    .bt-range b{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+    .bt-range input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:none;cursor:pointer}
+    .bt-range input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line2)}
+    .bt-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;background:var(--fg);border:2px solid var(--bg)}
+    .bt-range input[type=range]::-moz-range-track{height:4px;background:var(--line2)}
+    .bt-range input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--fg);border:2px solid var(--bg)}
+    .bt-active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+    .bt-tagx{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.14s}
+    .bt-tagx:hover{background:var(--fg);color:var(--bg)}
+    @media (max-width:820px){#btFeat{grid-template-columns:repeat(2,1fr)}.bt-fg{min-width:100%}}
     @media (max-width:420px){#btFeat{grid-template-columns:1fr}}`;
   document.head.appendChild(featCss);
 
@@ -236,11 +269,10 @@
   const scheduleFit = () => { P ? P.frame(fitLabels) : requestAnimationFrame(fitLabels); };
 
   function makeCard(e) {
-    const tag = e.open ? "button" : "a";
-    const a = document.createElement(tag);
+    const a = document.createElement(e.open ? "button" : "a");
     a.className = "bt-card";
     if (e.open) { a.type = "button"; a.dataset.open = e.id; } else a.href = itemUrl(e.kind, e.id);
-    a.innerHTML = `${e.popular && e.kind === "devices" ? '<span class="bt-hit">ХИТ</span>' : e.popular ? '<span class="bt-hit">ХИТ</span>' : ""}
+    a.innerHTML = `${e.popular ? '<span class="bt-hit">ХИТ</span>' : ""}
       <div class="bt-photo${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
       <div class="bt-cbody">
         <div class="bt-cbrand"></div><div class="bt-ctitle"></div>
@@ -259,8 +291,7 @@
     return a;
   }
   function makeRow(e) {
-    const tag = e.open ? "button" : "a";
-    const a = document.createElement(tag);
+    const a = document.createElement(e.open ? "button" : "a");
     a.className = "bt-row";
     if (e.open) { a.type = "button"; a.dataset.open = e.id; } else a.href = itemUrl(e.kind, e.id);
     a.innerHTML = `<div class="bt-thumb${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
@@ -295,25 +326,33 @@
     hot: (a, b) => Number(b.popular) - Number(a.popular) || a.key.localeCompare(b.key, "ru"),
     fresh: (a, b) => b.fresh - a.fresh || a.key.localeCompare(b.key, "ru"),
     ohm: (a, b) => a.res - b.res || a.key.localeCompare(b.key, "ru"),
-    links: (a, b) => b.n - a.n || a.key.localeCompare(b.key, "ru")
+    links: (a, b) => b.n - a.n || a.key.localeCompare(b.key, "ru"),
+    brand: (a, b) => String(a.brand).localeCompare(String(b.brand), "ru") || a.key.localeCompare(b.key, "ru")
   };
-  function cmpFor() {
-    const p = PROV[S.kind];
-    return Object.assign({}, BASE_CMP, p && p.sorts ? p.sorts.reduce((m, s) => (m[s.v] = s.cmp, m), {}) : {});
-  }
+  const cmpFor = () => Object.assign({}, BASE_CMP, (PROV[S.kind] && PROV[S.kind].sorts) ? PROV[S.kind].sorts.reduce((m, s) => (m[s.v] = s.cmp, m), {}) : {});
   function results() {
     const tk = norm(S.q).split(/\s+/).filter(Boolean);
     let list = pool();
     if (S.brand && S.brand !== "*") list = list.filter((x) => x.brand === S.brand);
     if (S.hit) list = list.filter((x) => x.popular);
+    if (isFlat(S.kind)) {
+      const p = PROV[S.kind];
+      (p.facets || []).forEach((f) => {
+        const set = S.facets[f.f];
+        if (set && set.length) list = list.filter((e) => set.includes(e.raw ? e.raw[f.f] : undefined));
+      });
+      (p.toggles || []).forEach((t) => { if (S.toggles[t.f]) list = list.filter((e) => Boolean(e.raw && e.raw[t.f])); });
+      const b = priceBounds();
+      if (S.price && S.price.on && b.max > b.min) list = list.filter((e) => !e.price || (e.price >= S.price.min && e.price <= S.price.max));
+    }
     if (tk.length) list = list.filter((x) => tk.every((t) => x.hay.includes(t)));
-    return list.slice().sort((cmpFor()[S.sort] || BASE_CMP.az));
+    return list.slice().sort(cmpFor()[S.sort] || BASE_CMP.az);
   }
   function brandStats() {
     const map = new Map();
     pool().forEach((x) => {
       let r = map.get(x.brand);
-      if (!r) map.set(x.brand, r = { name: x.brand, count: 0, min: 0, hits: 0, other: 0 });
+      if (!r) map.set(x.brand, r = { name: x.brand, count: 0, min: 0, hits: 0 });
       r.count++;
       if (x.price && (!r.min || x.price < r.min)) r.min = x.price;
       if (x.popular) r.hits++;
@@ -321,11 +360,46 @@
     return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"));
   }
   const featCols = () => matchMedia("(max-width:420px)").matches ? 1 : matchMedia("(max-width:820px)").matches ? 2 : 4;
-  const brandSupOf = (name) => S.kind === "devices" ? brandSup(name) : S.kind === "coils" ? "device" : (PROV[S.kind].brandAbbr ? null : "part");
+
+  function renderFilters() {
+    const box = $("btFilters"), act = $("btActive");
+    if (!isFlat(S.kind)) { box.innerHTML = ""; act.innerHTML = ""; return; }
+    const p = PROV[S.kind], b = syncPrice();
+    const counts = (f) => {
+      const m = new Map();
+      pool().forEach((e) => { const v = e.raw ? e.raw[f] : null; if (v) m.set(v, (m.get(v) || 0) + 1); });
+      return m;
+    };
+    box.innerHTML = `<div class="bt-filters">
+      ${(p.facets || []).map((f) => {
+        const c = counts(f.f), vals = [...c.keys()].sort((a, z) => String(a).localeCompare(String(z), "ru"));
+        const on = S.facets[f.f] || [];
+        return `<div class="bt-fg"><h4>${esc(f.t)}</h4><div class="bt-chips">${vals.map((v) => `<button class="bt-chip${on.includes(v) ? " on" : ""}" type="button" data-facet="${esc(f.f)}" data-val="${esc(v)}">${esc(v)}<i>${c.get(v)}</i></button>`).join("")}</div></div>`;
+      }).join("")}
+      <div class="bt-fg"><h4>Отборы</h4><div class="bt-chips">
+        <button class="bt-chip${S.hit ? " on" : ""}" type="button" data-toggle="hit">ХИТ</button>
+        ${(p.toggles || []).map((t) => `<button class="bt-chip${S.toggles[t.f] ? " on" : ""}" type="button" data-toggle="${esc(t.f)}">${esc(t.t)}</button>`).join("")}
+      </div></div>
+      <div class="bt-fg"><h4>Цена</h4><div class="bt-range">
+        <b>${S.price.min.toLocaleString("ru-RU")} — ${S.price.max.toLocaleString("ru-RU")} ₽</b>
+        <input type="range" data-range="min" min="${b.min}" max="${b.max}" step="100" value="${S.price.min}" ${b.max <= b.min ? "disabled" : ""}>
+        <input type="range" data-range="max" min="${b.min}" max="${b.max}" step="100" value="${S.price.max}" ${b.max <= b.min ? "disabled" : ""}>
+      </div></div>
+    </div>`;
+
+    const chips = [];
+    if (S.q) chips.push(["q", "Поиск", S.q]);
+    if (S.brand && S.brand !== "*") chips.push(["brand", "Бренд", S.brand]);
+    (p.facets || []).forEach((f) => (S.facets[f.f] || []).forEach((v) => chips.push([`facet:${f.f}:${v}`, f.t, v])));
+    if (S.hit) chips.push(["toggle:hit", "Отбор", "ХИТ"]);
+    (p.toggles || []).forEach((t) => { if (S.toggles[t.f]) chips.push([`toggle:${t.f}`, "Отбор", t.t]); });
+    if (S.price.on) chips.push(["price", "Цена", `${S.price.min}–${S.price.max} ₽`]);
+    act.innerHTML = chips.length ? `<div class="bt-active">${chips.map(([id, l, v]) => `<button class="bt-tagx" type="button" data-drop="${esc(id)}">${esc(l)}: ${esc(v)} ✕</button>`).join("")}<button class="bt-tagx" type="button" data-drop="all">СБРОСИТЬ ВСЁ</button></div>` : "";
+  }
 
   function render() {
     buildIndex();
-    const k = S.kind, [unitNom, unitGen] = units(k);
+    const k = S.kind, [unitNom, unitGen] = units(k), flat = isFlat(k);
     kindBox.querySelector('[data-k="coils"]').textContent = nomU(poolSup());
     [...kindBox.children].forEach((b) => b.classList.toggle("on", b.dataset.k === k));
     if ($("btQ").value !== S.q) $("btQ").value = S.q;
@@ -333,23 +407,23 @@
     [...$("btView").children].forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
     $("btHit").classList.toggle("on", S.hit);
 
-    const sorts = [["az", "А → Я"], ["za", "Я → А"], ["cheap", "ЦЕНА ↑"], ["rich", "ЦЕНА ↓"], ["hot", "СНАЧАЛА ХИТ"], ["fresh", "СНАЧАЛА НОВЫЕ"], ["links", "БОЛЬШЕ СВЯЗЕЙ"]];
+    const sorts = [["az", "А → Я"], ["za", "Я → А"], ["cheap", "ЦЕНА ↑"], ["rich", "ЦЕНА ↓"], ["hot", "СНАЧАЛА ХИТ"], ["fresh", "СНАЧАЛА НОВЫЕ"]];
+    if (!flat) sorts.push(["links", "БОЛЬШЕ СВЯЗЕЙ"]);
+    if (flat) sorts.splice(2, 0, ["brand", "ПО БРЕНДУ"]);
     if (k === "coils") sorts.splice(4, 0, ["ohm", "СОПРОТИВЛЕНИЕ ↑"]);
-    const p = PROV[k];
-    if (p && p.sorts) p.sorts.forEach((s) => sorts.push([s.v, s.t]));
+    if (PROV[k] && PROV[k].sorts) PROV[k].sorts.forEach((s) => sorts.push([s.v, s.t]));
     if (!sorts.some(([v]) => v === S.sort)) S.sort = "az";
     const sel = $("btSort");
     if (sel.dataset.k !== k) { sel.dataset.k = k; sel.innerHTML = sorts.map(([v, t]) => `<option value="${v}">${t}</option>`).join(""); }
     sel.value = S.sort;
 
-    const crumbs = [`<button type="button" data-home="1">ПРОИЗВОДИТЕЛИ</button>`];
+    const crumbs = flat ? [`<b>${unitNom}</b>`] : [`<button type="button" data-home="1">ПРОИЗВОДИТЕЛИ</button>`];
     if (S.brand === "*") crumbs.push(`<i>/</i><b>ВСЕ ${unitNom}</b>`);
     else if (S.brand) crumbs.push(`<i>/</i><b>${esc(S.brand)}</b>`);
     else if (S.q.trim()) crumbs.push(`<i>/</i><b>ПОИСК</b>`);
     $("btCrumbs").innerHTML = crumbs.join("");
 
-    const totalAll = KINDS.reduce((s, kk) => s + (IDX[kk] || []).length, 0);
-    $("btStatTotal").textContent = `ПОЗИЦИЙ: ${totalAll}`;
+    $("btStatTotal").textContent = `ПОЗИЦИЙ: ${KINDS.reduce((s, kk) => s + (IDX[kk] || []).length, 0)}`;
     const upd = db.meta && db.meta.updatedAt ? new Date(db.meta.updatedAt) : null;
     $("btStatBuild").textContent = upd && !isNaN(upd) ? `ОБНОВЛЕНО ${upd.toLocaleDateString("ru-RU")}` : "БАЗА ЛОКАЛЬНАЯ";
 
@@ -361,6 +435,7 @@
       const brands = brandStats(), total = pool().length;
       $("btCnt").textContent = `${brands.length} ПРОИЗВОДИТЕЛЕЙ`;
       $("btMore").hidden = true;
+      $("btFilters").innerHTML = ""; $("btActive").innerHTML = "";
       const nodes = brands.map((b, i) => {
         const ck = k + ":" + b.name;
         let n = tileCache.get(ck);
@@ -375,7 +450,7 @@
         n.style.animationDelay = Math.min(i * 40, 340) + "ms";
         n._n.textContent = pad(b.count);
         n._u.innerHTML = `${unitGen}<br>В БАЗЕ`;
-        const ab = k === "devices" ? abbr(brandSup(b.name)) : k === "coils" ? abbr("device") : (PROV[k].abbr || "ШТ.");
+        const ab = k === "devices" ? abbr(brandSup(b.name)) : abbr("device");
         n._m.innerHTML = `${b.min ? `<span class="bt-tag">ОТ ${b.min.toLocaleString("ru-RU")} ₽</span>` : ""}${b.hits ? `<span class="bt-tag">${b.hits} ХИТ</span>` : ""}<span class="bt-tag">${ab}</span>`;
         return n;
       });
@@ -395,7 +470,6 @@
       nodes.push(all);
       reconcile($("btBrands"), nodes);
       scheduleFit();
-
       const cols = featCols(); lastCols = cols;
       const hits = pool().filter((x) => x.popular);
       let f = hits.slice(0, cols);
@@ -410,22 +484,39 @@
       return;
     }
 
+    renderFilters();
     const list = results(), shown = Math.min(limit, list.length), vis = list.slice(0, shown);
     $("btCnt").textContent = `${shown} / ${list.length}`;
-    if (S.brand && S.brand !== "*") {
+    const brandsInPool = new Set(pool().map((x) => x.brand)).size;
+    const pb = priceBounds();
+
+    if (flat) {
+      $("btHeroMono").textContent = S.brand && S.brand !== "*" ? mono(S.brand) : "∑";
+      $("btHeroTitle").textContent = S.brand && S.brand !== "*" ? `${unitNom} · ${S.brand}` : unitNom;
+      $("btHeroSub").textContent = `${countU(k, list.length)} ИЗ ${pool().length} · ${brandsInPool} БРЕНДОВ${pb.min ? ` · ОТ ${pb.min.toLocaleString("ru-RU")} ₽` : ""}`;
+      $("btBack").textContent = "СБРОСИТЬ ФИЛЬТРЫ";
+      $("btEmptyBtn").textContent = "СБРОСИТЬ ФИЛЬТРЫ";
+    } else if (S.brand && S.brand !== "*") {
       const b = brandStats().find((x) => x.name === S.brand);
       $("btHeroMono").textContent = mono(S.brand);
       $("btHeroTitle").textContent = S.brand;
-      $("btHeroSub").textContent = b ? `${countU(k, b.count)} · ${b.min ? `ОТ ${b.min.toLocaleString("ru-RU")} ₽` : "ЦЕНЫ УТОЧНЯЮТСЯ"}` : countU(k, list.length);
+      $("btHeroSub").textContent = b ? `${countU(k, b.count)}${b.min ? ` · ОТ ${b.min.toLocaleString("ru-RU")} ₽` : ""}` : countU(k, list.length);
+      $("btBack").textContent = "← ВСЕ БРЕНДЫ";
+      $("btEmptyBtn").textContent = "К ПРОИЗВОДИТЕЛЯМ";
     } else if (S.brand === "*") {
       $("btHeroMono").textContent = "∑";
       $("btHeroTitle").textContent = `ВСЕ ${unitNom}`;
       $("btHeroSub").textContent = `${countU(k, list.length)} ВСЕХ ПРОИЗВОДИТЕЛЕЙ ОДНИМ СПИСКОМ`;
+      $("btBack").textContent = "← ВСЕ БРЕНДЫ";
+      $("btEmptyBtn").textContent = "К ПРОИЗВОДИТЕЛЯМ";
     } else {
       $("btHeroMono").textContent = "?";
       $("btHeroTitle").textContent = "ПОИСК";
       $("btHeroSub").textContent = `«${S.q}» — ${list.length} СОВПАДЕНИЙ СРЕДИ ВСЕХ БРЕНДОВ`;
+      $("btBack").textContent = "← ВСЕ БРЕНДЫ";
+      $("btEmptyBtn").textContent = "К ПРОИЗВОДИТЕЛЯМ";
     }
+
     $("btS1").textContent = list.length;
     $("btS2").textContent = pool().length;
     $("btS3").textContent = new Set(list.map((x) => x.brand)).size;
@@ -434,7 +525,7 @@
     const empty = !list.length;
     $("btEmpty").hidden = !empty;
     $("btStats").hidden = empty;
-    if (empty) $("btEmptyText").textContent = `Измени запрос${S.hit ? " или сними отбор ХИТ" : ""} — либо вернись к выбору производителя`;
+    if (empty) $("btEmptyText").textContent = flat ? "Слабьте фильтры или измените запрос" : `Измени запрос${S.hit ? " или сними отбор ХИТ" : ""} — либо вернись к выбору производителя`;
     const grid = S.view === "grid";
     $("btGrid").hidden = empty || !grid;
     $("btRows").hidden = empty || grid;
@@ -447,7 +538,7 @@
     if (shown < list.length) $("btMoreB").textContent = `ПОКАЗАТЬ ЕЩЁ ${Math.min(PAGE, list.length - shown)} · ОСТАЛОСЬ ${list.length - shown}`;
   }
 
-  const SORTS = ["az", "za", "cheap", "rich", "hot", "fresh", "links", "ohm", "big"];
+  const SORTS = ["az", "za", "cheap", "rich", "hot", "fresh", "links", "ohm", "big", "brand"];
   const depth = () => { const s = history.state; return s && typeof s.btDepth === "number" ? s.btDepth : 0; };
   function hashString() {
     const p = new URLSearchParams();
@@ -459,7 +550,7 @@
     if (S.hit) p.set("h", "1");
     return p.toString();
   }
-  const currentHash = () => { const r = location.hash.replace(/^#/, ""); return /^(device|coil)=/.test(r) ? null : r; };
+  const currentHash = () => { const r = location.hash.replace(/^#/, ""); return /^(device|coil|hk|bl)=/.test(r) ? null : r; };
   function writeHash(push, forced) {
     const s = hashString();
     const url = s ? "#" + s : location.pathname + location.search;
@@ -488,6 +579,7 @@
   }
   function goBrand(name) { if (S.brand === name) return scrollTop(); S.brand = name; limit = PAGE; render(); syncHash(true); scrollTop(); }
   function backToBrands() {
+    if (isFlat(S.kind)) { resetFlat(); scrollTo({ top: 0, behavior: "smooth" }); return; }
     scrollTo({ top: 0, behavior: "smooth" });
     if (depth() > 0) {
       let popped = false;
@@ -499,6 +591,18 @@
     S.brand = null; S.q = ""; S.hit = false; limit = PAGE; render(); writeHash(false, 0); measure();
   }
   function update(reset = true) { if (reset) limit = PAGE; render(); syncHash(false); }
+  function drop(id) {
+    if (id === "all") return resetFlat();
+    if (id === "q") S.q = "";
+    else if (id === "brand") S.brand = null;
+    else if (id === "price") syncPrice(true);
+    else if (id.startsWith("toggle:")) { const f = id.slice(7); if (f === "hit") S.hit = false; else S.toggles[f] = false; }
+    else if (id.startsWith("facet:")) {
+      const parts = id.split(":"); const f = parts[1]; const v = parts.slice(2).join(":");
+      S.facets[f] = (S.facets[f] || []).filter((x) => x !== v);
+    }
+    update();
+  }
 
   let tT = 0;
   function toast(text) {
@@ -522,39 +626,59 @@
     if (!b || S.kind === b.dataset.k) return;
     S.kind = b.dataset.k;
     if (S.sort === "ohm" && S.kind !== "coils") S.sort = "az";
-    S.brand = null; S.q = ""; S.hit = false;
+    S.brand = null; S.q = ""; S.hit = false; S.facets = {}; S.toggles = {};
+    syncPrice(true);
     savePref(); update(); scrollTop();
   });
   $("btView").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; S.view = b.dataset.v; savePref(); update(false); });
   $("btSort").addEventListener("change", (e) => { S.sort = e.target.value; savePref(); update(); });
   $("btHit").addEventListener("click", () => { S.hit = !S.hit; update(); });
-  $("btReset").addEventListener("click", () => { backToBrands(); toast("ПОКАЗАНЫ ВСЕ ПРОИЗВОДИТЕЛИ"); });
+  $("btReset").addEventListener("click", () => { backToBrands(); toast(isFlat(S.kind) ? "ФИЛЬТРЫ СБРОШЕНЫ" : "ПОКАЗАНЫ ВСЕ ПРОИЗВОДИТЕЛИ"); });
   $("btMoreB").addEventListener("click", () => { limit += PAGE; render(); });
+  root.addEventListener("input", (e) => {
+    const r = e.target.closest("[data-range]");
+    if (!r || !S.price) return;
+    const v = Number(r.value);
+    if (r.dataset.range === "min") S.price.min = Math.min(v, S.price.max); else S.price.max = Math.max(v, S.price.min);
+    S.price.on = true;
+    const b = priceBounds();
+    if (S.price.min <= b.min && S.price.max >= b.max) S.price.on = false;
+    limit = PAGE; render();
+  });
   root.addEventListener("click", (e) => {
     const op = e.target.closest("[data-open]");
-    if (op) {
-      e.preventDefault();
-      window.dispatchEvent(new CustomEvent("vh:open", { detail: { kind: S.kind, id: op.dataset.open } }));
-      return;
+    if (op) { e.preventDefault(); window.dispatchEvent(new CustomEvent("vh:open", { detail: { kind: S.kind, id: op.dataset.open } })); return; }
+    const fa = e.target.closest("[data-facet]");
+    if (fa) {
+      const f = fa.dataset.facet, v = fa.dataset.val, cur = S.facets[f] || [];
+      S.facets[f] = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
+      update(); return;
     }
+    const tg = e.target.closest("[data-toggle]");
+    if (tg) { const f = tg.dataset.toggle; if (f === "hit") S.hit = !S.hit; else S.toggles[f] = !S.toggles[f]; update(); return; }
+    const dr = e.target.closest("[data-drop]");
+    if (dr) { drop(dr.dataset.drop); return; }
     const b = e.target.closest("[data-brand]");
-    if (b) return goBrand(b.dataset.brand);
+    if (b) {
+      if (isFlat(S.kind)) { S.brand = S.brand === b.dataset.brand ? null : b.dataset.brand; update(); return; }
+      return goBrand(b.dataset.brand);
+    }
     if (e.target.closest("[data-home]")) backToBrands();
   });
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
     if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("btQ").focus(); $("btQ").select(); return; }
-    if (e.key === "Escape") { if (S.q) { S.q = ""; update(); return; } if (S.brand) backToBrands(); }
+    if (e.key === "Escape") { if (S.q) { S.q = ""; update(); return; } if (isFlat(S.kind)) resetFlat(); else if (S.brand) backToBrands(); }
   });
   window.addEventListener("popstate", () => { applyHash(); render(); measure(); });
 
   function onDb() {
     idxRev = -1; buildIndex();
-    if (S.brand && S.brand !== "*" && !pool().some((x) => x.brand === S.brand)) { S.brand = null; render(); writeHash(false, 0); return; }
-    render();
+    if (S.brand && S.brand !== "*" && !pool().some((x) => x.brand === S.brand)) S.brand = null;
+    syncPrice(); render();
   }
   window.addEventListener("vh:db", onDb);
-  window.addEventListener("vh:kinds", () => { idxRev = -1; render(); });
+  window.addEventListener("vh:kinds", () => { idxRev = -1; syncPrice(); render(); });
   if (!P) window.addEventListener("storage", (e) => { if (e.key === "vape_academy_catalog_v6") onDb(); });
   document.querySelectorAll('.tab[data-tab="catalog"]').forEach((b) => b.addEventListener("click", () => setTimeout(() => { idxRev = -1; render(); measure(); }, 0)));
 
@@ -573,11 +697,11 @@
     io.disconnect(); io.observe($("btSentinel"));
     measure();
   }
-  window.addEventListener("pageshow", (e) => { attach(); if (e.persisted) { idxRev = -1; applyHash(); render(); measure(); } });
+  window.addEventListener("pageshow", (e) => { attach(); if (e.persisted) { idxRev = -1; applyHash(); syncPrice(true); render(); measure(); } });
   window.addEventListener("pagehide", () => { clearTimeout(qT); ro.disconnect(); io.disconnect(); });
 
   try { history.replaceState(Object.assign({}, history.state, { btDepth: depth() }), "", location.href); } catch {}
-  buildIndex(); applyHash(); render(); attach();
+  buildIndex(); applyHash(); syncPrice(true); render(); attach();
   window.dispatchEvent(new Event("vh:catalog-ready"));
   P && P.finish();
 })();
