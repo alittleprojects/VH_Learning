@@ -5,6 +5,7 @@
   if (!host || document.getElementById("btRoot")) return;
 
   const P = window.VHPerf, L = window.VHParts;
+  const EXTRA = window.VHKinds || {};
   const PREF_KEY = "vh_brutal_pref_v1", PAGE = 48;
   const $ = (id) => document.getElementById(id);
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
@@ -46,7 +47,23 @@
   const brandSup = (n) => L ? L.brandKind(n) : "part";
   const poolSup = () => L ? L.poolKind() : "part";
 
-  const INIT = { vaporesso: "VP", voopoo: "VO", geekvape: "GV", rincoe: "RC", smoant: "SM", brusko: "BR", lostvape: "LV", plonq: "PL", smok: "SK", joyetech: "JT", elfbar: "EB" };
+  /* провайдеры дополнительных разделов (кальяны, чаши) */
+  const PROV = Object.assign({}, EXTRA);
+  const KINDS = ["devices", "coils"].concat(Object.keys(PROV).filter((k) => PROV[k] && PROV[k].make));
+  function units(k) {
+    if (k === "devices") return [nomU("device"), genU("device")];
+    if (k === "coils") { const s = poolSup(); return [nomU(s), genU(s)]; }
+    const p = PROV[k];
+    return [p.unitNom || "ПОЗИЦИИ", p.unitGen || "ПОЗИЦИЙ"];
+  }
+  function countU(k, n) {
+    if (k === "devices") return cntU(n, "device");
+    if (k === "coils") return cntU(n, poolSup());
+    const p = PROV[k];
+    return p.cnt ? p.cnt(n) : cntU(n, "piece");
+  }
+
+  const INIT = { vaporesso: "VP", voopoo: "VO", geekvape: "GV", rincoe: "RC", smoant: "SM", brusko: "BR", lostvape: "LV", plonq: "PL", smok: "SK", joyetech: "JT", elfbar: "EB", darkside: "DS", hoob: "HB", mattpear: "MP", alphahookah: "AH", dsh: "DH", union: "UN", zeus: "ZS", craft: "CR", kolba: "KL", upgradeform: "UF", oblako: "OB", moon: "MN", werkbund: "WB", gusto: "GS", ceramo: "CE", nano: "NN" };
   function mono(b) {
     const k = norm(b).replace(/[^a-zа-я0-9]/g, "");
     if (INIT[k]) return INIT[k];
@@ -72,11 +89,11 @@
 
   const readDb = () => P ? P.db() : (() => { try { return JSON.parse(localStorage.getItem("vape_academy_catalog_v6")) || window.CATALOG_DATA; } catch { return window.CATALOG_DATA || { devices: [], coils: [] }; } })();
   let db = readDb();
-  let IDX = { devices: [], coils: [] }, idxRev = -1, tileRev = -1, lastCols = 0;
+  let IDX = {}, idxRev = -1, tileRev = -1, lastCols = 0;
   const cardCache = new Map(), rowCache = new Map(), tileCache = new Map();
 
   function buildIndex() {
-    const rev = (P ? P.rev : 0) + ":" + (L ? L.rev : 0);
+    const rev = (P ? P.rev : 0) + ":" + (L ? L.rev : 0) + ":" + (window.VHKindsRev || 0);
     if (rev === idxRev) return;
     idxRev = rev;
     db = readDb();
@@ -86,36 +103,58 @@
       if (!devOf.has(cid)) devOf.set(cid, []);
       devOf.get(cid).push(d);
     }));
-    const make = (x, kind) => {
-      const title = kind === "devices" ? String(x.model || "") : `${x.name || ""} ${fmtRes(x.resistance)}`.trim();
-      const rel = kind === "devices" ? (x.coils || []).map((id) => coilMap.get(id)).filter(Boolean) : (devOf.get(x.id) || []);
-      const sup = kind === "devices" ? supOf(x) : partOf(x);
-      const relKind = kind === "devices" ? sup : "device";
-      const names = [...new Set(rel.map((y) => kind === "devices" ? y.name : y.model))];
-      const relText = rel.length
-        ? `<b>${rel.length}</b> ${abbr(relKind)} · ${esc(names.slice(0, 2).join(", "))}${names.length > 2 ? " +" + (names.length - 2) : ""}`
-        : `<b>${kind === "devices" ? "СОВМЕСТИМОСТЬ НЕ ЗАПОЛНЕНА" : "НЕТ ПРИВЯЗАННЫХ УСТРОЙСТВ"}</b>`;
-      const m = String(x.id || "").match(/-(\d{13})-/);
+
+    const base = (x, kind, o) => {
+      const title = o.title, m = String(x.id || "").match(/-(\d{13})-/);
+      const src = x.image ? imgUrl(x.image) : (o.art || "");
       return {
-        id: x.id, kind, brand: x.brand || "БЕЗ БРЕНДА", title, label: `${x.brand || ""} ${title}`.trim(),
-        key: norm(`${x.brand || ""} ${title}`), price: Number(x.price || 0), type: x.type || "",
-        image: x.image || "", popular: !!x.popular, n: rel.length, rel: relText,
-        badge: cntU(rel.length, relKind), res: resNum(x.resistance), fresh: m ? Number(m[1]) : 0,
-        hay: norm([x.brand, title, x.type, x.resistance, x.price, x.description, rel.map((y) => `${y.brand} ${y.model || y.name} ${y.resistance || ""}`).join(" ")].join(" "))
+        id: x.id, kind, brand: x.brand || "БЕЗ БРЕНДА", title,
+        label: `${x.brand || ""} ${title}`.trim(),
+        key: norm(`${x.brand || ""} ${title}`),
+        price: Number(x.price || 0), type: o.type || "", image: x.image || "", src,
+        popular: !!x.popular, n: o.n || 0, rel: o.rel || "", badge: o.badge || "",
+        res: o.res || 0, fresh: m ? Number(m[1]) : 0, open: !!o.open,
+        hay: norm([x.brand, title, o.type, o.hay || "", x.price, x.description].join(" "))
       };
     };
-    IDX.devices = (db.devices || []).map((x) => make(x, "devices"));
-    IDX.coils = (db.coils || []).map((x) => make(x, "coils"));
+
+    IDX = {};
+    IDX.devices = (db.devices || []).map((x) => {
+      const rel = (x.coils || []).map((id) => coilMap.get(id)).filter(Boolean);
+      const sup = supOf(x);
+      const names = [...new Set(rel.map((y) => y.name))];
+      return base(x, "devices", {
+        title: String(x.model || ""), type: x.type || "", n: rel.length,
+        rel: rel.length ? `<b>${rel.length}</b> ${abbr(sup)} · ${esc(names.slice(0, 2).join(", "))}${names.length > 2 ? " +" + (names.length - 2) : ""}` : `<b>СОВМЕСТИМОСТЬ НЕ ЗАПОЛНЕНА</b>`,
+        badge: cntU(rel.length, sup), hay: rel.map((y) => `${y.brand} ${y.name} ${y.resistance || ""}`).join(" ")
+      });
+    });
+    IDX.coils = (db.coils || []).map((x) => {
+      const rel = devOf.get(x.id) || [];
+      const kind = partOf(x);
+      return base(x, "coils", {
+        title: `${x.name || ""} ${fmtRes(x.resistance)}`.trim(), type: x.type || "", n: rel.length,
+        rel: rel.length ? `<b>${rel.length}</b> УСТР. · ${esc(rel.slice(0, 2).map((y) => y.model).join(", "))}${rel.length > 2 ? " +" + (rel.length - 2) : ""}` : `<b>НЕТ ПРИВЯЗАННЫХ УСТРОЙСТВ</b>`,
+        badge: cntU(rel.length, "device"), res: resNum(x.resistance),
+        hay: rel.map((y) => `${y.brand} ${y.model}`).join(" ") + " " + (x.resistance || "")
+      });
+      void kind;
+    });
+    Object.keys(PROV).forEach((k) => {
+      const p = PROV[k];
+      IDX[k] = (Array.isArray(db[k]) ? db[k] : []).map((x) => base(x, k, p.make(x)));
+    });
     cardCache.clear(); rowCache.clear(); tileRev = -1;
   }
 
   const DEF = { brand: null, kind: "devices", q: "", sort: "az", view: "grid", hit: false };
   let S = { ...DEF }, limit = PAGE;
   let prefs = { kind: "devices", sort: "az", view: "grid" };
-  try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); ["kind", "sort", "view"].forEach((k) => { if (p[k] !== undefined) prefs[k] = p[k]; }); } catch {}
+  try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); ["kind", "sort", "view"].forEach((k) => { if (p[k] !== undefined && (KINDS.includes(p[k]) || k !== "kind")) prefs[k] = p[k]; }); } catch {}
   Object.assign(S, prefs);
+  if (!KINDS.includes(S.kind)) S.kind = "devices";
   const savePref = () => { prefs = { kind: S.kind, sort: S.sort, view: S.view }; try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} };
-  const pool = () => IDX[S.kind];
+  const pool = () => IDX[S.kind] || [];
   const showcase = () => !S.brand && !S.q.trim();
 
   [...host.children].forEach((n) => { n.hidden = true; n.dataset.btLegacy = "1"; });
@@ -126,12 +165,12 @@
     <div class="bt-bar" id="btBar">
       <div class="bt-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
-        <input id="btQ" type="search" aria-label="Поиск по каталогу" placeholder="ПОИСК ПО КАТАЛОГУ…" autocomplete="off" spellcheck="false">
-        <button class="bt-clr" id="btQC" type="button" aria-label="Очистить поиск" hidden>✕</button>
+        <input id="btQ" type="search" placeholder="ПОИСК ПО КАТАЛОГУ…" autocomplete="off" spellcheck="false">
+        <button class="bt-clr" id="btQC" type="button" hidden>✕</button>
       </div>
-      <div class="bt-pills" id="btKind"><button type="button" data-k="devices">УСТРОЙСТВА</button><button type="button" data-k="coils"></button></div>
-      <select class="bt-sel" id="btSort" aria-label="Сортировка"></select>
-      <div class="bt-pills bt-pills--ic" id="btView"><button type="button" data-v="grid" aria-label="Плитка">▦</button><button type="button" data-v="list" aria-label="Список">☰</button></div>
+      <div class="bt-pills" id="btKind"></div>
+      <select class="bt-sel" id="btSort"></select>
+      <div class="bt-pills bt-pills--ic" id="btView"><button type="button" data-v="grid">▦</button><button type="button" data-v="list">☰</button></div>
       <button class="bt-ib" id="btHit" type="button">ХИТ</button>
       <button class="bt-ib" id="btReset" type="button">СБРОС</button>
       <span class="bt-cnt" id="btCnt"></span>
@@ -166,45 +205,72 @@
     </div>`;
   host.appendChild(root);
 
+  const kindBox = $("btKind");
+  KINDS.forEach((k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.k = k;
+    b.textContent = k === "devices" ? "УСТРОЙСТВА" : k === "coils" ? "" : (PROV[k].pill || k.toUpperCase());
+    kindBox.appendChild(b);
+  });
+
   const featCss = document.createElement("style");
   featCss.id = "btFeatCss";
-  featCss.textContent = `#btFeat{grid-template-columns:repeat(4,1fr)}
+  featCss.textContent = `
+    #btFeat{grid-template-columns:repeat(4,1fr)}
+    .bt-alltxt{white-space:nowrap;min-width:0;max-width:100%;overflow:hidden}
+    .bt-tile>div{min-width:0;max-width:100%}
     @media (max-width:820px){#btFeat{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:420px){#btFeat{grid-template-columns:1fr}}`;
   document.head.appendChild(featCss);
 
+  function fitLabels() {
+    const list = $("btBrands") ? $("btBrands").querySelectorAll(".bt-alltxt") : [];
+    list.forEach((el) => {
+      el.style.fontSize = "";
+      const avail = el.clientWidth;
+      if (!avail) return;
+      let size = parseFloat(getComputedStyle(el).fontSize) || 22, guard = 0;
+      while (el.scrollWidth > avail + 0.5 && size > 9 && guard < 48) { size -= 0.5; el.style.fontSize = size + "px"; guard++; }
+    });
+  }
+  const scheduleFit = () => { P ? P.frame(fitLabels) : requestAnimationFrame(fitLabels); };
+
   function makeCard(e) {
-    const a = document.createElement("a");
-    a.className = "bt-card"; a.href = itemUrl(e.kind, e.id);
-    a.innerHTML = `${e.popular && e.kind === "devices" ? '<span class="bt-hit">ХИТ</span>' : ""}
-      <div class="bt-photo${e.image ? " has" : ""}">${e.image ? "<img>" : ""}<b>${esc(e.title)}</b></div>
+    const tag = e.open ? "button" : "a";
+    const a = document.createElement(tag);
+    a.className = "bt-card";
+    if (e.open) { a.type = "button"; a.dataset.open = e.id; } else a.href = itemUrl(e.kind, e.id);
+    a.innerHTML = `${e.popular && e.kind === "devices" ? '<span class="bt-hit">ХИТ</span>' : e.popular ? '<span class="bt-hit">ХИТ</span>' : ""}
+      <div class="bt-photo${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
       <div class="bt-cbody">
         <div class="bt-cbrand"></div><div class="bt-ctitle"></div>
         <div class="bt-ctype">${esc(e.type)}</div>
         <div class="bt-cprice">${money(e.price)}</div>
-        <div class="bt-clinks">${e.rel}</div>
-        <div class="bt-cfoot"><span class="bt-step">${esc(e.badge)}</span><span class="bt-start">ОТКРЫТЬ</span></div>
+        ${e.rel ? `<div class="bt-clinks">${e.rel}</div>` : ""}
+        <div class="bt-cfoot"><span class="bt-step">${esc(e.badge || "—")}</span><span class="bt-start">ОТКРЫТЬ</span></div>
       </div>`;
     const im = a.querySelector("img");
     if (im) {
       im.alt = e.title;
       im.addEventListener("error", () => { im.parentNode.classList.remove("has"); im.remove(); }, { once: true });
-      P ? P.img(im, imgUrl(e.image)) : (im.src = imgUrl(e.image));
+      P ? P.img(im, e.src) : (im.src = e.src);
     }
     a._b = a.querySelector(".bt-cbrand"); a._t = a.querySelector(".bt-ctitle"); a._q = null;
     return a;
   }
   function makeRow(e) {
-    const a = document.createElement("a");
-    a.className = "bt-row"; a.href = itemUrl(e.kind, e.id);
-    a.innerHTML = `<div class="bt-thumb${e.image ? " has" : ""}">${e.image ? "<img>" : ""}<b>${esc(e.title)}</b></div>
-      <div class="bt-rmain"><b></b><span class="bt-rsub">${esc(e.type)}${e.popular && e.kind === "devices" ? " · ХИТ" : ""}</span></div>
-      <span class="bt-rlinks">${esc(e.badge)}</span><span class="bt-rprice">${money(e.price)}</span><span class="bt-rgo">→</span>`;
+    const tag = e.open ? "button" : "a";
+    const a = document.createElement(tag);
+    a.className = "bt-row";
+    if (e.open) { a.type = "button"; a.dataset.open = e.id; } else a.href = itemUrl(e.kind, e.id);
+    a.innerHTML = `<div class="bt-thumb${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
+      <div class="bt-rmain"><b></b><span class="bt-rsub">${esc(e.type)}${e.popular ? " · ХИТ" : ""}</span></div>
+      <span class="bt-rlinks">${esc(e.badge || "")}</span><span class="bt-rprice">${money(e.price)}</span><span class="bt-rgo">→</span>`;
     const im = a.querySelector("img");
     if (im) {
       im.alt = e.title;
       im.addEventListener("error", () => { im.parentNode.classList.remove("has"); im.remove(); }, { once: true });
-      P ? P.img(im, imgUrl(e.image)) : (im.src = imgUrl(e.image));
+      P ? P.img(im, e.src) : (im.src = e.src);
     }
     a._t = a.querySelector(".bt-rmain b"); a._q = null;
     return a;
@@ -222,7 +288,7 @@
     while (box.children.length > nodes.length) box.removeChild(box.lastElementChild);
   }
 
-  const CMP = {
+  const BASE_CMP = {
     az: (a, b) => a.key.localeCompare(b.key, "ru"), za: (a, b) => b.key.localeCompare(a.key, "ru"),
     cheap: (a, b) => a.price - b.price || a.key.localeCompare(b.key, "ru"),
     rich: (a, b) => b.price - a.price || a.key.localeCompare(b.key, "ru"),
@@ -231,13 +297,17 @@
     ohm: (a, b) => a.res - b.res || a.key.localeCompare(b.key, "ru"),
     links: (a, b) => b.n - a.n || a.key.localeCompare(b.key, "ru")
   };
+  function cmpFor() {
+    const p = PROV[S.kind];
+    return Object.assign({}, BASE_CMP, p && p.sorts ? p.sorts.reduce((m, s) => (m[s.v] = s.cmp, m), {}) : {});
+  }
   function results() {
     const tk = norm(S.q).split(/\s+/).filter(Boolean);
     let list = pool();
     if (S.brand && S.brand !== "*") list = list.filter((x) => x.brand === S.brand);
-    if (S.hit && S.kind === "devices") list = list.filter((x) => x.popular);
+    if (S.hit) list = list.filter((x) => x.popular);
     if (tk.length) list = list.filter((x) => tk.every((t) => x.hay.includes(t)));
-    return list.slice().sort(CMP[S.sort] || CMP.az);
+    return list.slice().sort((cmpFor()[S.sort] || BASE_CMP.az));
   }
   function brandStats() {
     const map = new Map();
@@ -248,30 +318,25 @@
       if (x.price && (!r.min || x.price < r.min)) r.min = x.price;
       if (x.popular) r.hits++;
     });
-    const other = S.kind === "devices" ? IDX.coils : IDX.devices;
-    other.forEach((x) => { const r = map.get(x.brand); if (r) r.other++; });
     return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"));
   }
   const featCols = () => matchMedia("(max-width:420px)").matches ? 1 : matchMedia("(max-width:820px)").matches ? 2 : 4;
+  const brandSupOf = (name) => S.kind === "devices" ? brandSup(name) : S.kind === "coils" ? "device" : (PROV[S.kind].brandAbbr ? null : "part");
 
   function render() {
     buildIndex();
-    const k = S.kind, sup = poolSup();
-    const unitNom = k === "devices" ? nomU("device") : nomU(sup);
-    const unitGen = k === "devices" ? genU("device") : genU(sup);
-    const cntKind = k === "devices" ? "device" : sup;
-
-    $("btKind").querySelector('[data-k="coils"]').textContent = nomU(sup);
+    const k = S.kind, [unitNom, unitGen] = units(k);
+    kindBox.querySelector('[data-k="coils"]').textContent = nomU(poolSup());
+    [...kindBox.children].forEach((b) => b.classList.toggle("on", b.dataset.k === k));
     if ($("btQ").value !== S.q) $("btQ").value = S.q;
     $("btQC").hidden = !S.q;
-    [...$("btKind").children].forEach((b) => b.setAttribute("aria-pressed", b.classList.toggle("on", b.dataset.k === k)));
-    [...$("btView").children].forEach((b) => b.setAttribute("aria-pressed", b.classList.toggle("on", b.dataset.v === S.view)));
+    [...$("btView").children].forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
     $("btHit").classList.toggle("on", S.hit);
-    $("btHit").setAttribute("aria-pressed", S.hit);
-    $("btHit").hidden = k !== "devices";
 
     const sorts = [["az", "А → Я"], ["za", "Я → А"], ["cheap", "ЦЕНА ↑"], ["rich", "ЦЕНА ↓"], ["hot", "СНАЧАЛА ХИТ"], ["fresh", "СНАЧАЛА НОВЫЕ"], ["links", "БОЛЬШЕ СВЯЗЕЙ"]];
     if (k === "coils") sorts.splice(4, 0, ["ohm", "СОПРОТИВЛЕНИЕ ↑"]);
+    const p = PROV[k];
+    if (p && p.sorts) p.sorts.forEach((s) => sorts.push([s.v, s.t]));
     if (!sorts.some(([v]) => v === S.sort)) S.sort = "az";
     const sel = $("btSort");
     if (sel.dataset.k !== k) { sel.dataset.k = k; sel.innerHTML = sorts.map(([v, t]) => `<option value="${v}">${t}</option>`).join(""); }
@@ -283,7 +348,8 @@
     else if (S.q.trim()) crumbs.push(`<i>/</i><b>ПОИСК</b>`);
     $("btCrumbs").innerHTML = crumbs.join("");
 
-    $("btStatTotal").textContent = `ПОЗИЦИЙ: ${IDX.devices.length + IDX.coils.length}`;
+    const totalAll = KINDS.reduce((s, kk) => s + (IDX[kk] || []).length, 0);
+    $("btStatTotal").textContent = `ПОЗИЦИЙ: ${totalAll}`;
     const upd = db.meta && db.meta.updatedAt ? new Date(db.meta.updatedAt) : null;
     $("btStatBuild").textContent = upd && !isNaN(upd) ? `ОБНОВЛЕНО ${upd.toLocaleDateString("ru-RU")}` : "БАЗА ЛОКАЛЬНАЯ";
 
@@ -295,40 +361,41 @@
       const brands = brandStats(), total = pool().length;
       $("btCnt").textContent = `${brands.length} ПРОИЗВОДИТЕЛЕЙ`;
       $("btMore").hidden = true;
-      const key = k + ":" + idxRev;
-      if (tileRev !== key) {
-        tileRev = key;
-        const nodes = brands.map((b, i) => {
-          const ck = k + ":" + b.name;
-          let n = tileCache.get(ck);
-          if (!n) {
-            n = document.createElement("button");
-            n.type = "button"; n.className = "bt-tile"; n.dataset.brand = b.name;
-            n.innerHTML = `<div><div class="bt-mono">${esc(mono(b.name))}</div><div class="bt-tname">${esc(b.name)}</div></div>
-              <div><div class="bt-tnum"><b></b><span>${unitGen}<br>В БАЗЕ</span></div><div class="bt-tmeta"></div></div>`;
-            n._n = n.querySelector(".bt-tnum b"); n._m = n.querySelector(".bt-tmeta");
-            tileCache.set(ck, n);
-          }
-          n.style.animationDelay = Math.min(i * 40, 340) + "ms";
-          n._n.textContent = pad(b.count);
-          const ok = k === "devices" ? brandSup(b.name) : "device";
-          n._m.innerHTML = `${b.min ? `<span class="bt-tag">ОТ ${b.min.toLocaleString("ru-RU")} ₽</span>` : ""}${b.hits ? `<span class="bt-tag">${b.hits} ХИТ</span>` : ""}<span class="bt-tag">${b.other} ${abbr(ok)}</span>`;
-          return n;
-        });
-        let all = tileCache.get(k + ":*");
-        if (!all) {
-          all = document.createElement("button");
-          all.type = "button"; all.className = "bt-tile inv"; all.dataset.brand = "*";
-          all.innerHTML = `<div class="bt-alltxt">ВСЕ<br>${unitNom}</div><div><div class="bt-tnum"><b></b><span>ПОЗИЦИЙ<br>ВСЕГО</span></div><div class="bt-tmeta"></div></div>`;
-          all._n = all.querySelector(".bt-tnum b"); all._m = all.querySelector(".bt-tmeta");
-          tileCache.set(k + ":*", all);
+      const nodes = brands.map((b, i) => {
+        const ck = k + ":" + b.name;
+        let n = tileCache.get(ck);
+        if (!n) {
+          n = document.createElement("button");
+          n.type = "button"; n.className = "bt-tile"; n.dataset.brand = b.name;
+          n.innerHTML = `<div><div class="bt-mono">${esc(mono(b.name))}</div><div class="bt-tname">${esc(b.name)}</div></div>
+            <div><div class="bt-tnum"><b></b><span></span></div><div class="bt-tmeta"></div></div>`;
+          n._n = n.querySelector(".bt-tnum b"); n._u = n.querySelector(".bt-tnum span"); n._m = n.querySelector(".bt-tmeta");
+          tileCache.set(ck, n);
         }
-        all._n.textContent = pad(total);
-        all._m.innerHTML = `<span class="bt-tag">${brands.length} БРЕНДОВ</span>`;
-        all.style.animationDelay = Math.min(brands.length * 40, 360) + "ms";
-        nodes.push(all);
-        reconcile($("btBrands"), nodes);
+        n.style.animationDelay = Math.min(i * 40, 340) + "ms";
+        n._n.textContent = pad(b.count);
+        n._u.innerHTML = `${unitGen}<br>В БАЗЕ`;
+        const ab = k === "devices" ? abbr(brandSup(b.name)) : k === "coils" ? abbr("device") : (PROV[k].abbr || "ШТ.");
+        n._m.innerHTML = `${b.min ? `<span class="bt-tag">ОТ ${b.min.toLocaleString("ru-RU")} ₽</span>` : ""}${b.hits ? `<span class="bt-tag">${b.hits} ХИТ</span>` : ""}<span class="bt-tag">${ab}</span>`;
+        return n;
+      });
+      let all = tileCache.get(k + ":*");
+      if (!all) {
+        all = document.createElement("button");
+        all.type = "button"; all.className = "bt-tile inv"; all.dataset.brand = "*";
+        all.innerHTML = `<div><div class="bt-alltxt"></div></div><div><div class="bt-tnum"><b></b><span>ПОЗИЦИЙ<br>ВСЕГО</span></div><div class="bt-tmeta"></div></div>`;
+        all._a = all.querySelector(".bt-alltxt"); all._n = all.querySelector(".bt-tnum b"); all._m = all.querySelector(".bt-tmeta");
+        tileCache.set(k + ":*", all);
       }
+      all._a.innerHTML = `ВСЕ<br>${unitNom}`;
+      all._a.style.fontSize = "";
+      all._n.textContent = pad(total);
+      all._m.innerHTML = `<span class="bt-tag">${brands.length} БРЕНДОВ</span>`;
+      all.style.animationDelay = Math.min(brands.length * 40, 360) + "ms";
+      nodes.push(all);
+      reconcile($("btBrands"), nodes);
+      scheduleFit();
+
       const cols = featCols(); lastCols = cols;
       const hits = pool().filter((x) => x.popular);
       let f = hits.slice(0, cols);
@@ -337,7 +404,7 @@
         f = f.concat(rest.slice(0, cols - f.length));
       }
       $("btSecHead").hidden = !f.length;
-      $("btSecTitle").textContent = k === "devices" ? (f.length > hits.length ? "ХИТЫ И РЕКОМЕНДУЕМЫЕ" : "ХИТЫ ПРОДАЖ") : `ПОПУЛЯРНЫЕ ${nomU(sup)}`;
+      $("btSecTitle").textContent = f.length > hits.length ? "ХИТЫ И РЕКОМЕНДУЕМЫЕ" : (k === "devices" ? "ХИТЫ ПРОДАЖ" : `ПОПУЛЯРНЫЕ ${unitNom}`);
       $("btSecCount").textContent = cntU(f.length, "piece");
       reconcile($("btFeat"), f.map((e) => { const n = getCard(e); highlight(n, e, "", false); return n; }));
       return;
@@ -347,14 +414,13 @@
     $("btCnt").textContent = `${shown} / ${list.length}`;
     if (S.brand && S.brand !== "*") {
       const b = brandStats().find((x) => x.name === S.brand);
-      const ok = k === "devices" ? brandSup(S.brand) : "device";
       $("btHeroMono").textContent = mono(S.brand);
       $("btHeroTitle").textContent = S.brand;
-      $("btHeroSub").textContent = b ? `${cntU(b.count, cntKind)} · ${cntU(b.other, ok)} ЭТОГО БРЕНДА${b.min ? ` · ОТ ${b.min.toLocaleString("ru-RU")} ₽` : ""}` : cntU(list.length, cntKind);
+      $("btHeroSub").textContent = b ? `${countU(k, b.count)} · ${b.min ? `ОТ ${b.min.toLocaleString("ru-RU")} ₽` : "ЦЕНЫ УТОЧНЯЮТСЯ"}` : countU(k, list.length);
     } else if (S.brand === "*") {
       $("btHeroMono").textContent = "∑";
       $("btHeroTitle").textContent = `ВСЕ ${unitNom}`;
-      $("btHeroSub").textContent = `${cntU(list.length, cntKind)} ВСЕХ ПРОИЗВОДИТЕЛЕЙ ОДНИМ СПИСКОМ`;
+      $("btHeroSub").textContent = `${countU(k, list.length)} ВСЕХ ПРОИЗВОДИТЕЛЕЙ ОДНИМ СПИСКОМ`;
     } else {
       $("btHeroMono").textContent = "?";
       $("btHeroTitle").textContent = "ПОИСК";
@@ -381,7 +447,7 @@
     if (shown < list.length) $("btMoreB").textContent = `ПОКАЗАТЬ ЕЩЁ ${Math.min(PAGE, list.length - shown)} · ОСТАЛОСЬ ${list.length - shown}`;
   }
 
-  const SORTS = ["az", "za", "cheap", "rich", "hot", "fresh", "links", "ohm"];
+  const SORTS = ["az", "za", "cheap", "rich", "hot", "fresh", "links", "ohm", "big"];
   const depth = () => { const s = history.state; return s && typeof s.btDepth === "number" ? s.btDepth : 0; };
   function hashString() {
     const p = new URLSearchParams();
@@ -404,14 +470,15 @@
   function applyHash() {
     const raw = currentHash(), p = new URLSearchParams(raw || "");
     S.brand = p.get("b") || null;
-    S.kind = p.get("k") === "coils" ? "coils" : "devices";
+    const kk = p.get("k");
+    S.kind = KINDS.includes(kk) ? kk : "devices";
     S.q = p.get("q") || "";
     const o = p.get("o");
     S.sort = SORTS.includes(o) ? o : "az";
     if (S.sort === "ohm" && S.kind !== "coils") S.sort = "az";
     S.view = p.get("v") === "list" ? "list" : "grid";
-    S.hit = p.get("h") === "1" && S.kind === "devices";
-    if (!raw) { S.kind = prefs.kind; S.sort = prefs.sort; S.view = prefs.view; }
+    S.hit = p.get("h") === "1";
+    if (!raw) { S.kind = KINDS.includes(prefs.kind) ? prefs.kind : "devices"; S.sort = prefs.sort; S.view = prefs.view; }
     limit = PAGE;
   }
   function scrollTop() {
@@ -421,7 +488,6 @@
   }
   function goBrand(name) { if (S.brand === name) return scrollTop(); S.brand = name; limit = PAGE; render(); syncHash(true); scrollTop(); }
   function backToBrands() {
-    clearTimeout(qT);
     scrollTo({ top: 0, behavior: "smooth" });
     if (depth() > 0) {
       let popped = false;
@@ -450,13 +516,14 @@
 
   let qT = 0;
   $("btQ").addEventListener("input", (e) => { const v = e.target.value; clearTimeout(qT); qT = setTimeout(() => { S.q = v; P ? P.frame(() => update()) : update(); }, 110); });
-  $("btQC").addEventListener("click", () => { clearTimeout(qT); S.q = ""; update(); $("btQ").focus(); });
-  $("btKind").addEventListener("click", (e) => {
+  $("btQC").addEventListener("click", () => { S.q = ""; update(); $("btQ").focus(); });
+  kindBox.addEventListener("click", (e) => {
     const b = e.target.closest("[data-k]");
     if (!b || S.kind === b.dataset.k) return;
     S.kind = b.dataset.k;
     if (S.sort === "ohm" && S.kind !== "coils") S.sort = "az";
-    S.hit = false; savePref(); update();
+    S.brand = null; S.q = ""; S.hit = false;
+    savePref(); update(); scrollTop();
   });
   $("btView").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; S.view = b.dataset.v; savePref(); update(false); });
   $("btSort").addEventListener("change", (e) => { S.sort = e.target.value; savePref(); update(); });
@@ -464,6 +531,12 @@
   $("btReset").addEventListener("click", () => { backToBrands(); toast("ПОКАЗАНЫ ВСЕ ПРОИЗВОДИТЕЛИ"); });
   $("btMoreB").addEventListener("click", () => { limit += PAGE; render(); });
   root.addEventListener("click", (e) => {
+    const op = e.target.closest("[data-open]");
+    if (op) {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent("vh:open", { detail: { kind: S.kind, id: op.dataset.open } }));
+      return;
+    }
     const b = e.target.closest("[data-brand]");
     if (b) return goBrand(b.dataset.brand);
     if (e.target.closest("[data-home]")) backToBrands();
@@ -471,7 +544,7 @@
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
     if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("btQ").focus(); $("btQ").select(); return; }
-    if (e.key === "Escape") { if (S.q || $("btQ").value) { clearTimeout(qT); S.q = ""; update(); return; } if (S.brand) backToBrands(); }
+    if (e.key === "Escape") { if (S.q) { S.q = ""; update(); return; } if (S.brand) backToBrands(); }
   });
   window.addEventListener("popstate", () => { applyHash(); render(); measure(); });
 
@@ -481,6 +554,7 @@
     render();
   }
   window.addEventListener("vh:db", onDb);
+  window.addEventListener("vh:kinds", () => { idxRev = -1; render(); });
   if (!P) window.addEventListener("storage", (e) => { if (e.key === "vape_academy_catalog_v6") onDb(); });
   document.querySelectorAll('.tab[data-tab="catalog"]').forEach((b) => b.addEventListener("click", () => setTimeout(() => { idxRev = -1; render(); measure(); }, 0)));
 
