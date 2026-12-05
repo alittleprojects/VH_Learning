@@ -5,7 +5,6 @@
   const DB_KEY = "vape_academy_catalog_v6";
   const $ = (id) => document.getElementById(id);
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
-  const norm = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
   const money = (n) => { const v = Number(n || 0); return v ? `${v.toLocaleString("ru-RU")} ₽` : "ЦЕНА НЕ УКАЗАНА"; };
   const uid = (p) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -65,7 +64,6 @@
     </svg>`);
   }
 
-  /* ================= БАЗА ================= */
   function read() {
     try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch {}
     try { return JSON.parse(JSON.stringify(window.CATALOG_DATA || null)); } catch { return null; }
@@ -137,34 +135,36 @@
   }
   ensure();
 
-  /* ================= ПРОВАЙДЕРЫ ДЛЯ КАТАЛОГА ================= */
   window.VHKinds = {
     hookahs: {
       pill: "КАЛЬЯНЫ", unitNom: "КАЛЬЯНЫ", unitGen: "КАЛЬЯНОВ", abbr: "ШАХТ",
       cnt: (n) => cntU(n, WH),
+      facets: [{ f: "brand", t: "Бренд" }, { f: "type", t: "Формат" }, { f: "material", t: "Материал шахты" }, { f: "port", t: "Крепление чаши" }],
+      toggles: [{ f: "purge", t: "Продувка" }, { f: "diffuser", t: "Диффузор" }],
       make: (x) => ({
         title: x.model || "", type: [x.type, x.material].filter(Boolean).join(" · "),
         badge: [x.height ? `${x.height} СМ` : "", x.port].filter(Boolean).join(" · ") || "БЕЗ ПАРАМЕТРОВ",
         rel: "", art: hookahArt(x.height >= 60 ? "tall" : x.height && x.height < 40 ? "mini" : x.material === "Стекло" ? "glass" : "std", x.tone),
         hay: [x.type, x.material, x.port, x.height].join(" "), open: true
       }),
-      sorts: [{ v: "big", t: "ВЫШЕ", cmp: (a, b) => (b.height || 0) - (a.height || 0) || a.key.localeCompare(b.key, "ru") }]
+      sorts: [{ v: "big", t: "ВЫШЕ", cmp: (a, b) => (b.raw.height || 0) - (a.raw.height || 0) || a.key.localeCompare(b.key, "ru") }]
     },
     bowls: {
       pill: "ЧАШИ", unitNom: "ЧАШИ", unitGen: "ЧАШ", abbr: "ФОРМ",
       cnt: (n) => cntU(n, WB),
+      facets: [{ f: "brand", t: "Бренд" }, { f: "form", t: "Форма" }, { f: "material", t: "Материал" }, { f: "mount", t: "Крепление" }],
+      toggles: [{ f: "kaloud", t: "Под калауд" }],
       make: (x) => ({
         title: x.name || "", type: [x.form, x.material].filter(Boolean).join(" · "),
         badge: [x.capacity ? `${x.capacity} Г` : "", x.mount].filter(Boolean).join(" · ") || "БЕЗ ПАРАМЕТРОВ",
         rel: "", art: bowlArt(x.form, x.tone),
         hay: [x.form, x.material, x.mount, x.capacity].join(" "), open: true
       }),
-      sorts: [{ v: "big", t: "ВМЕСТИТЕЛЬНЕЕ", cmp: (a, b) => (b.capacity || 0) - (a.capacity || 0) || a.key.localeCompare(b.key, "ru") }]
+      sorts: [{ v: "big", t: "ВМЕСТИТЕЛЬНЕЕ", cmp: (a, b) => (b.raw.capacity || 0) - (a.raw.capacity || 0) || a.key.localeCompare(b.key, "ru") }]
     }
   };
   window.VHKindsRev = (window.VHKindsRev || 0) + 1;
 
-  /* ================= КАРТОЧКА ПОВЕРХ СПИСКА ================= */
   const SPECS = {
     hookahs: (x) => [["Бренд", x.brand], ["Формат", x.type], ["Материал шахты", x.material], ["Крепление чаши", x.port], ["Высота", x.height ? `${x.height} см` : "—"], ["Продувка", x.purge ? "есть" : "нет"], ["Диффузор", x.diffuser ? "есть" : "нет"], ["Цена", money(x.price)]],
     bowls: (x) => [["Бренд", x.brand], ["Материал", x.material], ["Форма", x.form], ["Крепление", x.mount], ["Вместимость", x.capacity ? `${x.capacity} г` : "—"], ["Калауд", x.kaloud ? "подходит" : "не заявлен"], ["Хит продаж", x.popular ? "да" : "нет"], ["Цена", money(x.price)]]
@@ -186,12 +186,11 @@
       :root[data-theme="light"] .vhk-ov{background:rgba(240,242,245,.78);scrollbar-color:#000 #fff}
       :root[data-theme="light"] .vhk-ov::-webkit-scrollbar-track{background:#fff}
       :root[data-theme="light"] .vhk-ov::-webkit-scrollbar-thumb{background:#000;border:3px solid #fff}
-      .vhk-box{width:min(980px,100%);border:2px solid #fff;background:#000;color:#fff;
-        display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;animation:vhkIn .28s cubic-bezier(.2,.8,.25,1)}
+      .vhk-box{position:relative;width:min(980px,100%);border:2px solid #fff;background:#000;color:#fff;
+        display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);animation:vhkIn .28s cubic-bezier(.2,.8,.25,1)}
       :root[data-theme="light"] .vhk-box{border-color:#000;background:#fff;color:#000}
       @keyframes vhkIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
       .vhk-photo{background:#fff;display:flex;align-items:center;justify-content:center;min-height:380px;border-right:2px solid #000}
-      :root[data-theme="light"] .vhk-photo{border-right-color:#000}
       .vhk-photo img{width:100%;height:100%;max-height:460px;object-fit:contain;padding:24px}
       .vhk-main{padding:24px}
       .vhk-brand{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
@@ -205,14 +204,11 @@
       .vhk-acts{display:flex;flex-wrap:wrap;gap:9px}
       .vhk-b{padding:12px 18px;border:2px solid currentColor;background:transparent;color:inherit;
         font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:.14s;text-decoration:none;display:inline-block}
-      .vhk-b:hover{background:currentColor}
-      .vhk-b:hover span{mix-blend-mode:difference;color:#fff}
+      .vhk-b:hover{filter:invert(1)}
       .vhk-b.solid{background:currentColor}
       .vhk-b.solid span{mix-blend-mode:difference;color:#fff}
-      .vhk-x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:2px solid currentColor;background:transparent;
-        color:inherit;font-size:18px;font-weight:900;cursor:pointer;transition:.14s}
-      .vhk-x:hover{background:currentColor}
-      .vhk-x:hover span{mix-blend-mode:difference;color:#fff}
+      .vhk-x{position:absolute;top:12px;right:12px;z-index:3;width:42px;height:42px;border:2px solid #000;background:#fff;color:#000;font-size:17px;font-weight:900;cursor:pointer;transition:.14s}
+      .vhk-x:hover{background:#000;color:#fff}
       @media (max-width:860px){.vhk-box{grid-template-columns:1fr}.vhk-photo{min-height:260px;border-right:0;border-bottom:2px solid #000}}
 
       .ha-panel{border:1px solid var(--border,#2b3037);border-radius:var(--radius-lg,20px);background:var(--card,#121418);padding:18px;margin-bottom:18px}
@@ -261,14 +257,12 @@
     tT = setTimeout(() => n.classList.remove("show"), action ? 7000 : 2400);
   }
 
-  /* ================= ОВЕРЛЕЙ ================= */
   let ov = null, lastFocus = null;
   function closeOv() {
     if (!ov) return;
     ov.remove(); ov = null;
     document.body.style.overflow = "";
-    if (lastFocus) lastFocus.focus();
-    try { history.replaceState(history.state, "", location.pathname + location.search + (location.hash && !/^#(hk|bl)=/.test(location.hash) ? location.hash : "")); } catch {}
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function openOv(kind, id) {
     const db2 = read() || {};
@@ -283,7 +277,7 @@
     const src = x.image ? imgUrl(x.image) : ART[kind](x);
     ov.innerHTML = `
       <div class="vhk-box">
-        <button class="vhk-x" type="button" aria-label="Закрыть"><span>✕</span></button>
+        <button class="vhk-x" type="button" aria-label="Закрыть">✕</button>
         <div class="vhk-photo"><img src="${esc(src)}" alt="${esc(NAME[kind](x))}" onerror="this.onerror=null;this.src='${ART[kind](x)}'"></div>
         <div class="vhk-main">
           <div class="vhk-brand">${esc(x.brand)}${x.popular ? " · ХИТ ПРОДАЖ" : ""}</div>
@@ -293,8 +287,8 @@
           <p class="vhk-desc">${esc(x.description || "Описание не заполнено.")}</p>
           <div class="vhk-acts">
             <button class="vhk-b solid" type="button" data-a="copy"><span>КОПИРОВАТЬ</span></button>
-            <a class="vhk-b" href="admin.html#${kind}=${encodeURIComponent(x.id)}"><span>РЕДАКТИРОВАТЬ</span></a>
-            <button class="vhk-b" type="button" data-a="close"><span>ЗАКРЫТЬ</span></button>
+            <a class="vhk-b" href="admin.html#${kind}=${encodeURIComponent(x.id)}">РЕДАКТИРОВАТЬ</a>
+            <button class="vhk-b" type="button" data-a="close">ЗАКРЫТЬ</button>
           </div>
         </div>
       </div>`;
@@ -302,22 +296,16 @@
     document.body.style.overflow = "hidden";
     ov.addEventListener("click", (e) => {
       if (e.target === ov || e.target.closest(".vhk-x") || e.target.closest('[data-a="close"]')) return closeOv();
-      const cp = e.target.closest('[data-a="copy"]');
-      if (cp) {
+      if (e.target.closest('[data-a="copy"]')) {
         const text = `${x.brand} ${NAME[kind](x)} — ${money(x.price)} — ${SPECS[kind](x).map(([a, v]) => `${a}: ${v}`).join(", ")}`;
         navigator.clipboard?.writeText(text).then(() => toast("Скопировано"), () => toast("Не удалось скопировать"));
       }
     });
     ov.querySelector(".vhk-x").focus();
-    try { history.replaceState(history.state, "", `#${kind === "hookahs" ? "hk" : "bl"}=${encodeURIComponent(id)}`); } catch {}
   }
-  window.addEventListener("vh:open", (e) => {
-    const d = e.detail || {};
-    if (SPECS[d.kind]) openOv(d.kind, d.id);
-  });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ov) closeOv(); });
+  window.addEventListener("vh:open", (e) => { const d = e.detail || {}; if (SPECS[d.kind]) openOv(d.kind, d.id); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ov) { e.stopPropagation(); closeOv(); } }, true);
 
-  /* ================= АДМИНКА ================= */
   const FIELDS = {
     hookahs: [
       { f: "brand", t: "Бренд", type: "text", ph: "Darkside" },
@@ -352,7 +340,7 @@
     panel.innerHTML = `
       <div class="ha-top">
         <div><h2 class="ha-h">${k === "hookahs" ? "Кальяны" : "Чаши"} · база</h2>
-        <p class="ha-sub">Позиции появляются в каталоге на вкладке «Каталог» в переключателе «${k === "hookahs" ? "КАЛЬЯНЫ" : "ЧАШИ"}» сразу после сохранения.</p></div>
+        <p class="ha-sub">Позиции появляются в каталоге в переключателе «${k === "hookahs" ? "КАЛЬЯНЫ" : "ЧАШИ"}» сразу после сохранения, полным списком без выбора производителя.</p></div>
         <span class="ha-chip" id="${p}_count"></span>
       </div>
       <div class="ha-grid">
@@ -391,7 +379,8 @@
       });
       FLAGS[k].forEach(([f]) => { o[f] = g("_" + f).checked; });
       o.description = g("_desc").value.trim();
-      const prev = A[k].editing ? (read() || {})[k]?.find((x) => x.id === A[k].editing) : null;
+      const db2 = read() || {};
+      const prev = A[k].editing ? (db2[k] || []).find((x) => x.id === A[k].editing) : null;
       o.tone = prev && prev.tone ? prev.tone : (k === "hookahs" ? "#2b3038" : "#8a6a52");
       return o;
     }
@@ -484,11 +473,6 @@
   function boot() {
     styles();
     if ($("admin")) { ["hookahs", "bowls"].forEach(buildAdmin); openAdminFromHash(); }
-    const m = /^(hk|bl)=(.+)$/.exec(location.hash.replace(/^#/, ""));
-    if (m && !/admin\.html/i.test(location.pathname)) {
-      const k = m[1] === "hk" ? "hookahs" : "bowls";
-      setTimeout(() => openOv(k, decodeURIComponent(m[2])), 400);
-    }
     window.addEventListener("vh:db", () => { ["hookahs", "bowls"].forEach((k) => { if (A[k]) A[k].fillSelect(); }); });
   }
 
