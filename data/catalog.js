@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-07T18:36:24.582Z",
+    "updatedAt": "2026-12-07T18:43:41.904Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -259,38 +259,14 @@ window.CATALOG_DATA = {
       "partSrc": "auto"
     },
     {
-      "id": "plonq-cart",
-      "brand": "Plonq",
-      "name": "Plonq Cartridge",
-      "resistance": "",
-      "type": "картридж",
-      "price": 350,
-      "image": "",
-      "description": "Для Plonq Pod.",
-      "part": "cartridge",
-      "partSrc": "auto"
-    },
-    {
       "id": "brusko-minican-10",
       "brand": "Brusko",
       "name": "Minican Cartridge",
       "resistance": "1.0Ω",
       "type": "картридж",
       "price": 350,
-      "image": "",
       "description": "Для Minican / Minican Plus / Minican 3.",
-      "part": "cartridge",
-      "partSrc": "auto"
-    },
-    {
-      "id": "brusko-minican-12",
-      "brand": "Brusko",
-      "name": "Minican Cartridge",
-      "resistance": "1.2Ω",
-      "type": "картридж",
-      "price": 350,
       "image": "",
-      "description": "Для Minican / Minican Plus / Minican 3.",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1229,6 +1205,66 @@ window.CATALOG_DATA = {
       "image": "",
       "part": "cartridge",
       "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796668858599-39715",
+      "brand": "Brusko",
+      "name": "Minican Cartridge",
+      "resistance": "0.4Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796668877517-b70c8",
+      "brand": "Brusko",
+      "name": "Minican Cartridge",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796668894331-1ac59",
+      "brand": "Brusko",
+      "name": "Minican Cartridge",
+      "resistance": "0.8Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796668980061-77ed7",
+      "brand": "Lost Vape",
+      "name": "E Plus",
+      "resistance": "0.3Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1796668999789-38c9f",
+      "brand": "Lost Vape",
+      "name": "E Plus",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "",
+      "part": "cartridge",
+      "partSrc": "auto"
     }
   ],
   "devices": [
@@ -1370,7 +1406,8 @@ window.CATALOG_DATA = {
       "image": "images/devices/Brusko/minican3-converted.webp",
       "coils": [
         "brusko-minican-10",
-        "brusko-minican-12"
+        "coil-1796668877517-b70c8",
+        "coil-1796668894331-1ac59"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -1633,7 +1670,6 @@ window.CATALOG_DATA = {
       "popular": true,
       "image": "images/devices/Plonq/Plonq_meta_smart.png",
       "coils": [
-        "plonq-cart",
         "coil-1796668315429-89c1e",
         "coil-1796668335768-3b000",
         "coil-1796668353440-14382",
@@ -1812,7 +1848,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/LostVape/thelema_nano-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796668980061-77ed7",
+        "coil-1796668999789-38c9f"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -2438,7 +2477,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/LostVape/thelema_elite_dm45-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796668980061-77ed7",
+        "coil-1796668999789-38c9f"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -2451,7 +2493,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/LostVape/thelema_elite_s-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796668980061-77ed7",
+        "coil-1796668999789-38c9f"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
@@ -2667,7 +2712,12 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Brusko/minican_pro5-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1796668858599-39715",
+        "coil-1796668877517-b70c8",
+        "coil-1796668894331-1ac59",
+        "brusko-minican-10"
+      ],
       "support": "cartridge",
       "supportSrc": "auto"
     },
