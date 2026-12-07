@@ -26,8 +26,12 @@
     d.meta = d.meta || {};
     d.devices = Array.isArray(d.devices) ? d.devices : [];
     d.coils = Array.isArray(d.coils) ? d.coils : [];
+    d.hookahs = Array.isArray(d.hookahs) ? d.hookahs : [];
+    d.bowls = Array.isArray(d.bowls) ? d.bowls : [];
     d.devices.forEach((x) => { x.coils = Array.isArray(x.coils) ? x.coils : []; x.price = Number(x.price || 0); x.type ||= "POD"; });
     d.coils.forEach((x) => { x.price = Number(x.price || 0); x.type ||= "картридж"; });
+    d.hookahs.forEach((x) => { x.price = Number(x.price || 0); x.height = Number(x.height || 0); });
+    d.bowls.forEach((x) => { x.price = Number(x.price || 0); x.capacity = Number(x.capacity || 0); });
     cache = d;
     return cache;
   }
@@ -107,11 +111,10 @@
     .bt-search input{width:100%;padding:12px 42px 12px 40px;border:2px solid var(--line2);background:var(--bg);
       color:var(--fg);font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
     .bt-search input::placeholder{color:var(--dim2)}
-    .bt-search input::-webkit-search-cancel-button{display:none}
     .bt-search input:focus{outline:none;border-color:var(--fg)}
     .bt-clr{position:absolute;right:8px;background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px;padding:6px}
     .bt-clr:hover{color:var(--fg)}
-    .bt-pills{display:flex;gap:6px;flex-shrink:0}
+    .bt-pills{display:flex;gap:6px;flex-shrink:0;min-width:0}
     .bt-pills button{padding:11px 16px;border:2px solid var(--line2);background:var(--bg);color:var(--dim);
       font-size:11.5px;font-weight:900;letter-spacing:.11em;cursor:pointer;transition:.14s;white-space:nowrap}
     .bt-pills button:hover{border-color:var(--fg);color:var(--fg)}
@@ -258,17 +261,24 @@
     .bt-live i{width:8px;height:8px;background:var(--fg);animation:btPulse 2s steps(1) infinite}
     @keyframes btPulse{0%,60%{opacity:1}61%,100%{opacity:.25}}
 
+    @media (max-width:1180px){
+      #btKind{flex-wrap:wrap}
+      .bt-pills button{padding:10px 13px;font-size:11px;letter-spacing:.08em}
+    }
+
     @media (max-width:820px){
       html.bt-boot #catalog{min-height:52vh}
       html.bt-boot #catalog::after{height:196px;background-size:calc(50% - 8px) 100%,calc(50% - 8px) 100%}
       .bt-root{margin:-14px -14px 0;padding:16px 14px 0}
-      .bt-bar{position:static;padding:10px 0}
-      .bt-search{min-width:100%;order:-1}
-      .bt-search input{font-size:16px}
-      .bt-search input::placeholder{font-size:12.5px}
-      .bt-clr{right:2px;min-width:44px;min-height:44px}
-      .bt-cnt{margin-left:0;width:100%}
-      .bt-sel{flex:1;max-width:none;min-width:0}
+      .bt-bar{position:static;padding:10px 0;gap:8px;row-gap:8px}
+      .bt-search{min-width:100%;order:-2}
+      #btKind{order:-1;width:100%;flex-shrink:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      #btKind button{width:100%;min-width:0;padding:12px 8px;text-align:center;
+        font-size:clamp(10px,2.9vw,12px);letter-spacing:.05em;overflow:hidden;text-overflow:ellipsis}
+      .bt-cnt{margin-left:0;width:100%;order:5}
+      .bt-sel{flex:1 1 150px;max-width:none;min-width:0}
+      .bt-pills--ic{flex-shrink:0}
+      .bt-ib{flex:0 0 auto;padding:11px 13px}
       .bt-brands{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px}
       .bt-tile{min-height:196px;padding:15px 13px}
       .bt-tnum b{font-size:34px}
@@ -283,9 +293,16 @@
       .bt-status{margin:26px -14px 0;padding:12px 14px;gap:9px}
       .bt-status span:nth-child(2){margin-left:0}
       .bt-rlinks{display:none}
+      .bt-bhero{padding:15px;gap:14px}
+      .bt-back{width:100%;text-align:center}
     }
-    @media (max-width:820px) and (min-width:0){
-      @supports (font-size:1cqw){ .bt-alltxt{font-size:clamp(13px,11.5cqw,24px)} }
+    @supports (font-size:1cqw){
+      @media (max-width:820px){ .bt-alltxt{font-size:clamp(13px,11.5cqw,24px)} }
+    }
+    @media (max-width:400px){
+      #btKind button{padding:11px 6px;letter-spacing:.02em}
+      .bt-ib{padding:10px 11px;font-size:11px}
+      .bt-sel{flex-basis:100%}
     }
     @media (prefers-reduced-motion:reduce){
       .bt-tile,.bt-card,.bt-row{animation:none!important;transition:none!important}
