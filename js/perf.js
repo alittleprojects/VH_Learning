@@ -197,6 +197,9 @@
     .bt-stats b{color:var(--fg);font-variant-numeric:tabular-nums}
 
     .bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:14px}
+    button.bt-card,button.bt-row{appearance:none;width:100%;margin:0;text-align:left;font:inherit;cursor:pointer;border-radius:0}
+    button.bt-card{padding:0}
+    button.bt-row{border-top:0;border-left:0;border-right:0}
     .bt-card{position:relative;display:flex;flex-direction:column;background:var(--card);color:var(--cardfg);
       border:2px solid var(--cardline);text-decoration:none;overflow:hidden;
       content-visibility:auto;contain-intrinsic-size:288px 430px;

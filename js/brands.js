@@ -104,11 +104,12 @@
     }));
     const base = (x, kind, o) => {
       const title = o.title, m = String(x.id || "").match(/-(\d{13})-/);
-      const src = x.image ? imgUrl(x.image) : (o.art || "");
+      const image = x.image || (Array.isArray(x.images) && x.images.find(Boolean)) || "";
+      const src = image ? imgUrl(image) : (o.art || "");
       return {
         id: x.id, kind, raw: x, brand: x.brand || "БЕЗ БРЕНДА", title,
         label: `${x.brand || ""} ${title}`.trim(), key: norm(`${x.brand || ""} ${title}`),
-        price: Number(x.price || 0), type: o.type || "", image: x.image || "", src,
+        price: Number(x.price || 0), type: o.type || "", image, src,
         popular: !!x.popular, n: o.n || 0, rel: o.rel || "", badge: o.badge || "",
         res: o.res || 0, fresh: m ? Number(m[1]) : 0, open: !!o.open,
         hay: norm([x.brand, title, o.type, o.hay || "", x.price, x.description].join(" "))
@@ -268,6 +269,33 @@
   }
   const scheduleFit = () => { P ? P.frame(fitLabels) : requestAnimationFrame(fitLabels); };
 
+  function loadCover(node, entry) {
+    const img = node.querySelector("img");
+    if (!img) return;
+    img.alt = entry.title;
+    // Keep the node alive while Pages is deploying and PhotoFix tries alternate hosts.
+    img.dataset.pfSkip = "1";
+    const remaining = Array.isArray(entry.raw.images) ? entry.raw.images.filter(Boolean).map(imgUrl) : [];
+    const sources = [...new Set([entry.src, ...remaining])];
+    let urls = [];
+    function next() {
+      if (!urls.length && sources.length) {
+        const src = sources.shift();
+        urls = window.VHPhotoFix?.candidates(src) || [src];
+      }
+      if (!urls.length) {
+        img.parentElement?.classList.remove("has");
+        img.remove();
+        return;
+      }
+      const url = urls.shift();
+      if (P) P.img(img, url);
+      else img.src = url;
+    }
+    img.onerror = next;
+    next();
+  }
+
   function makeCard(e) {
     const a = document.createElement(e.open ? "button" : "a");
     a.className = "bt-card";
@@ -281,12 +309,7 @@
         ${e.rel ? `<div class="bt-clinks">${e.rel}</div>` : ""}
         <div class="bt-cfoot"><span class="bt-step">${esc(e.badge || "—")}</span><span class="bt-start">ОТКРЫТЬ</span></div>
       </div>`;
-    const im = a.querySelector("img");
-    if (im) {
-      im.alt = e.title;
-      im.addEventListener("error", () => { im.parentNode.classList.remove("has"); im.remove(); }, { once: true });
-      P ? P.img(im, e.src) : (im.src = e.src);
-    }
+    loadCover(a, e);
     a._b = a.querySelector(".bt-cbrand"); a._t = a.querySelector(".bt-ctitle"); a._q = null;
     return a;
   }
@@ -297,12 +320,7 @@
     a.innerHTML = `<div class="bt-thumb${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
       <div class="bt-rmain"><b></b><span class="bt-rsub">${esc(e.type)}${e.popular ? " · ХИТ" : ""}</span></div>
       <span class="bt-rlinks">${esc(e.badge || "")}</span><span class="bt-rprice">${money(e.price)}</span><span class="bt-rgo">→</span>`;
-    const im = a.querySelector("img");
-    if (im) {
-      im.alt = e.title;
-      im.addEventListener("error", () => { im.parentNode.classList.remove("has"); im.remove(); }, { once: true });
-      P ? P.img(im, e.src) : (im.src = e.src);
-    }
+    loadCover(a, e);
     a._t = a.querySelector(".bt-rmain b"); a._q = null;
     return a;
   }

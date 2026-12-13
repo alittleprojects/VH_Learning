@@ -149,7 +149,7 @@
       make: (x) => ({
         title: x.model || "", type: [x.type, x.material].filter(Boolean).join(" · "),
         badge: [x.height ? `${x.height} СМ` : "", x.port].filter(Boolean).join(" · ") || "БЕЗ ПАРАМЕТРОВ",
-        rel: "", art: hookahArt(x.height >= 60 ? "tall" : x.height && x.height < 40 ? "mini" : x.material === "Стекло" ? "glass" : "std", x.tone),
+        rel: [x.purge && "Продувка", x.diffuser && "Диффузор"].filter(Boolean).join(" · ") || "Без продувки и диффузора", art: hookahArt(x.height >= 60 ? "tall" : x.height && x.height < 40 ? "mini" : x.material === "Стекло" ? "glass" : "std", x.tone),
         hay: [x.type, x.material, x.port, x.height].join(" "), open: true
       }),
       sorts: [{ v: "big", t: "ВЫШЕ", cmp: (a, b) => (b.raw.height || 0) - (a.raw.height || 0) || a.key.localeCompare(b.key, "ru") }]
@@ -162,7 +162,7 @@
       make: (x) => ({
         title: x.name || "", type: [x.form, x.material].filter(Boolean).join(" · "),
         badge: [x.capacity ? `${x.capacity} Г` : "", x.mount].filter(Boolean).join(" · ") || "БЕЗ ПАРАМЕТРОВ",
-        rel: "", art: bowlArt(x.form, x.tone),
+        rel: x.kaloud ? "Под калауд" : "Без посадки под калауд", art: bowlArt(x.form, x.tone),
         hay: [x.form, x.material, x.mount, x.capacity].join(" "), open: true
       }),
       sorts: [{ v: "big", t: "ВМЕСТИТЕЛЬНЕЕ", cmp: (a, b) => (b.raw.capacity || 0) - (a.raw.capacity || 0) || a.key.localeCompare(b.key, "ru") }]
