@@ -77,15 +77,7 @@
     return data;
   }
 
-  function loadDb() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return normalize(JSON.parse(saved));
-    } catch (e) { console.warn(e); }
-    return normalize(clone(window.CATALOG_DATA || { devices: [], coils: [] }));
-  }
-
-  const db = loadDb();
+  const db = normalize(window.VHStore.read());
   const coilById = (id) => db.coils.find((c) => c.id === id);
   const deviceById = (id) => db.devices.find((d) => d.id === id);
   const coilLabel = (c) => c ? `${c.brand} ${c.name} ${fmtRes(c.resistance)}`.trim() : "Картридж";
@@ -365,5 +357,12 @@
     if (e.key === "ArrowRight") document.querySelector(".pager-link.next")?.click();
   });
 
+  window.addEventListener("vh:change", e => {
+    if (e.detail !== "remote") return;
+    const updated = window.VHStore.read();
+    const group = extra ? kind : kind + "s";
+    const next = updated[group]?.find(x => x.id === id);
+    if (JSON.stringify(next) !== JSON.stringify(item)) location.reload();
+  });
   render();
 })();

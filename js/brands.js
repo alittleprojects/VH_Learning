@@ -154,7 +154,7 @@
   }
   function syncPrice(reset) {
     const b = priceBounds();
-    if (!S.price || reset) S.price = { min: b.min, max: b.max, on: false };
+    if (!S.price?.on || reset) S.price = { min: b.min, max: b.max, on: false };
     S.price.min = clamp(S.price.min, b.min, b.max);
     S.price.max = clamp(S.price.max, b.min, b.max);
     if (S.price.min > S.price.max) S.price.min = S.price.max;
@@ -162,6 +162,7 @@
     return b;
   }
   function resetFlat() {
+    clearTimeout(qT);
     S.brand = null; S.q = ""; S.hit = false; S.facets = {}; S.toggles = {};
     syncPrice(true); limit = PAGE; render(); syncHash(false);
   }
@@ -174,12 +175,12 @@
     <div class="bt-bar" id="btBar">
       <div class="bt-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
-        <input id="btQ" type="search" placeholder="ПОИСК ПО КАТАЛОГУ…" autocomplete="off" spellcheck="false">
-        <button class="bt-clr" id="btQC" type="button" hidden>✕</button>
+        <input id="btQ" aria-label="Поиск по каталогу" type="search" placeholder="ПОИСК ПО КАТАЛОГУ…" autocomplete="off" spellcheck="false">
+        <button class="bt-clr" id="btQC" aria-label="Очистить поиск" type="button" hidden>✕</button>
       </div>
       <div class="bt-pills" id="btKind"></div>
       <select class="bt-sel" id="btSort"></select>
-      <div class="bt-pills bt-pills--ic" id="btView"><button type="button" data-v="grid">▦</button><button type="button" data-v="list">☰</button></div>
+      <div class="bt-pills bt-pills--ic" id="btView"><button type="button" aria-label="Плитки" data-v="grid">▦</button><button type="button" aria-label="Список" data-v="list">☰</button></div>
       <button class="bt-ib" id="btHit" type="button">ХИТ</button>
       <button class="bt-ib" id="btReset" type="button">СБРОС</button>
       <span class="bt-cnt" id="btCnt"></span>
@@ -263,11 +264,13 @@
       el.style.fontSize = "";
       const avail = el.clientWidth;
       if (!avail) return;
-      let size = parseFloat(getComputedStyle(el).fontSize) || 22, guard = 0;
-      while (el.scrollWidth > avail + 0.5 && size > 9 && guard < 48) { size -= 0.5; el.style.fontSize = size + "px"; guard++; }
+      if (el.scrollWidth > avail) {
+        const size = parseFloat(getComputedStyle(el).fontSize) || 22;
+        el.style.fontSize = Math.max(9, Math.floor(size * avail / el.scrollWidth)) + "px";
+      }
     });
   }
-  const scheduleFit = () => { P ? P.frame(fitLabels) : requestAnimationFrame(fitLabels); };
+  const scheduleFit = () => (P ? P.frame : requestAnimationFrame)(fitLabels);
 
   function loadCover(node, entry) {
     const img = node.querySelector("img");
@@ -360,8 +363,7 @@
         if (set && set.length) list = list.filter((e) => set.includes(e.raw ? e.raw[f.f] : undefined));
       });
       (p.toggles || []).forEach((t) => { if (S.toggles[t.f]) list = list.filter((e) => Boolean(e.raw && e.raw[t.f])); });
-      const b = priceBounds();
-      if (S.price && S.price.on && b.max > b.min) list = list.filter((e) => !e.price || (e.price >= S.price.min && e.price <= S.price.max));
+      if (S.price?.on) list = list.filter(e => e.price > 0 && e.price >= S.price.min && e.price <= S.price.max);
     }
     if (tk.length) list = list.filter((x) => tk.every((t) => x.hay.includes(t)));
     return list.slice().sort(cmpFor()[S.sort] || BASE_CMP.az);
@@ -379,6 +381,7 @@
   }
   const featCols = () => matchMedia("(max-width:420px)").matches ? 1 : matchMedia("(max-width:820px)").matches ? 2 : 4;
 
+  let draggingPrice = false;
   function renderFilters() {
     const box = $("btFilters"), act = $("btActive");
     if (!isFlat(S.kind)) { box.innerHTML = ""; act.innerHTML = ""; return; }
@@ -388,7 +391,7 @@
       pool().forEach((e) => { const v = e.raw ? e.raw[f] : null; if (v) m.set(v, (m.get(v) || 0) + 1); });
       return m;
     };
-    box.innerHTML = `<div class="bt-filters">
+    if (!draggingPrice) box.innerHTML = `<div class="bt-filters">
       ${(p.facets || []).map((f) => {
         const c = counts(f.f), vals = [...c.keys()].sort((a, z) => String(a).localeCompare(String(z), "ru"));
         const on = S.facets[f.f] || [];
@@ -400,11 +403,14 @@
       </div></div>
       <div class="bt-fg"><h4>Цена</h4><div class="bt-range">
         <b>${S.price.min.toLocaleString("ru-RU")} — ${S.price.max.toLocaleString("ru-RU")} ₽</b>
-        <input type="range" data-range="min" min="${b.min}" max="${b.max}" step="100" value="${S.price.min}" ${b.max <= b.min ? "disabled" : ""}>
-        <input type="range" data-range="max" min="${b.min}" max="${b.max}" step="100" value="${S.price.max}" ${b.max <= b.min ? "disabled" : ""}>
+        <input type="range" aria-label="Минимальная цена" data-range="min" min="${b.min}" max="${b.max}" step="100" value="${S.price.min}" ${b.max <= b.min ? "disabled" : ""}>
+        <input type="range" aria-label="Максимальная цена" data-range="max" min="${b.min}" max="${b.max}" step="100" value="${S.price.max}" ${b.max <= b.min ? "disabled" : ""}>
       </div></div>
     </div>`;
 
+    if (draggingPrice) {
+      box.querySelector(".bt-range b").textContent = S.price.min.toLocaleString("ru-RU") + " — " + S.price.max.toLocaleString("ru-RU") + " ₽";
+    }
     const chips = [];
     if (S.q) chips.push(["q", "Поиск", S.q]);
     if (S.brand && S.brand !== "*") chips.push(["brand", "Бренд", S.brand]);
@@ -543,7 +549,7 @@
     const empty = !list.length;
     $("btEmpty").hidden = !empty;
     $("btStats").hidden = empty;
-    if (empty) $("btEmptyText").textContent = flat ? "Слабьте фильтры или измените запрос" : `Измени запрос${S.hit ? " или сними отбор ХИТ" : ""} — либо вернись к выбору производителя`;
+    if (empty) $("btEmptyText").textContent = flat ? "Ослабьте фильтры или измените запрос" : `Измени запрос${S.hit ? " или сними отбор ХИТ" : ""} — либо вернись к выбору производителя`;
     const grid = S.view === "grid";
     $("btGrid").hidden = empty || !grid;
     $("btRows").hidden = empty || grid;
@@ -566,6 +572,13 @@
     if (S.sort !== "az") p.set("o", S.sort);
     if (S.view !== "grid") p.set("v", S.view);
     if (S.hit) p.set("h", "1");
+    if (isFlat(S.kind)) {
+      for (const [key, values] of Object.entries(S.facets)) {
+        for (const value of values) p.append("f." + key, value);
+      }
+      for (const [key, on] of Object.entries(S.toggles)) if (on) p.set("t." + key, "1");
+      if (S.price?.on) p.set("price", [S.price.min, S.price.max].join(","));
+    }
     return p.toString();
   }
   const currentHash = () => { const r = location.hash.replace(/^#/, ""); return /^(device|coil|hk|bl)=/.test(r) ? null : r; };
@@ -587,7 +600,21 @@
     if (S.sort === "ohm" && S.kind !== "coils") S.sort = "az";
     S.view = p.get("v") === "list" ? "list" : "grid";
     S.hit = p.get("h") === "1";
+    clearTimeout(qT);
     if (!raw) { S.kind = KINDS.includes(prefs.kind) ? prefs.kind : "devices"; S.sort = prefs.sort; S.view = prefs.view; }
+    S.facets = {}; S.toggles = {};
+    syncPrice(true);
+    if (isFlat(S.kind)) {
+      const provider = PROV[S.kind];
+      for (const { f } of provider.facets) S.facets[f] = p.getAll("f." + f);
+      for (const { f } of provider.toggles) S.toggles[f] = p.get("t." + f) === "1";
+      const range = p.get("price");
+      if (range && /^\d+,\d+$/.test(range)) {
+        const [min, max] = range.split(",").map(Number);
+        S.price = { min, max, on: true };
+        syncPrice();
+      }
+    }
     limit = PAGE;
   }
   function scrollTop() {
@@ -638,10 +665,11 @@
 
   let qT = 0;
   $("btQ").addEventListener("input", (e) => { const v = e.target.value; clearTimeout(qT); qT = setTimeout(() => { S.q = v; P ? P.frame(() => update()) : update(); }, 110); });
-  $("btQC").addEventListener("click", () => { S.q = ""; update(); $("btQ").focus(); });
+  $("btQC").addEventListener("click", () => { clearTimeout(qT); S.q = ""; update(); $("btQ").focus(); });
   kindBox.addEventListener("click", (e) => {
     const b = e.target.closest("[data-k]");
     if (!b || S.kind === b.dataset.k) return;
+    clearTimeout(qT);
     S.kind = b.dataset.k;
     if (S.sort === "ohm" && S.kind !== "coils") S.sort = "az";
     S.brand = null; S.q = ""; S.hit = false; S.facets = {}; S.toggles = {};
@@ -661,7 +689,9 @@
     S.price.on = true;
     const b = priceBounds();
     if (S.price.min <= b.min && S.price.max >= b.max) S.price.on = false;
-    limit = PAGE; render();
+    r.value = S.price[r.dataset.range];
+    draggingPrice = true;
+    try { update(); } finally { draggingPrice = false; }
   });
   root.addEventListener("click", (e) => {
     const fa = e.target.closest("[data-facet]");
@@ -713,11 +743,11 @@
     io.disconnect(); io.observe($("btSentinel"));
     measure();
   }
-  window.addEventListener("pageshow", (e) => { attach(); if (e.persisted) { idxRev = -1; applyHash(); syncPrice(true); render(); measure(); } });
+  window.addEventListener("pageshow", (e) => { attach(); if (e.persisted) { idxRev = -1; applyHash(); render(); measure(); } });
   window.addEventListener("pagehide", () => { clearTimeout(qT); ro.disconnect(); io.disconnect(); });
 
   try { history.replaceState(Object.assign({}, history.state, { btDepth: depth() }), "", location.href); } catch {}
-  buildIndex(); applyHash(); syncPrice(true); render(); attach();
+  buildIndex(); applyHash(); render(); attach();
   window.dispatchEvent(new Event("vh:catalog-ready"));
   P && P.finish();
 })();

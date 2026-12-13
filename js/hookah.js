@@ -2,7 +2,6 @@
   "use strict";
   if (window.VHHookah) return;
 
-  const DB_KEY = "vape_academy_catalog_v6";
   const $ = (id) => document.getElementById(id);
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
   const money = (n) => { const v = Number(n || 0); return v ? `${v.toLocaleString("ru-RU")} ₽` : "ЦЕНА НЕ УКАЗАНА"; };
@@ -69,76 +68,11 @@
     </svg>`);
   }
 
-  function read() {
-    try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch {}
-    try { return JSON.parse(JSON.stringify(window.CATALOG_DATA || null)); } catch { return null; }
+  const read = window.VHStore.read;
+  function write(d) {
+    try { window.VHStore.write(d, "hookah"); return true; }
+    catch { return false; }
   }
-  function write(d) { try { localStorage.setItem(DB_KEY, JSON.stringify(d)); return true; } catch { return false; } }
-
-  const SEED_H = [
-    ["Darkside", "Core", "Классический", "Нержавеющая сталь", "Уплотнитель", 62, 12900, 1, 1, 1, "#2b3038"],
-    ["Darkside", "Nano", "Мини", "Алюминий", "Уплотнитель", 34, 8900, 1, 1, 0, "#8d949e"],
-    ["Hoob", "Mars", "Классический", "Нержавеющая сталь", "Шлиф", 58, 15400, 1, 1, 1, "#3d444d"],
-    ["Hoob", "Atom", "Портативный", "Алюминий", "Магнит", 30, 10900, 0, 1, 1, "#6f7a86"],
-    ["MattPear", "Simple", "Классический", "Нержавеющая сталь", "Уплотнитель", 55, 11900, 1, 1, 1, "#1b1f26"],
-    ["MattPear", "Kitty", "Мини", "Нержавеющая сталь", "Уплотнитель", 36, 9400, 0, 1, 0, "#b9a7d6"],
-    ["Alpha Hookah", "X", "Дизайнерский", "Алюминий", "Шлиф", 52, 18900, 1, 1, 1, "#e2a8c4"],
-    ["Alpha Hookah", "Model S", "Классический", "Нержавеющая сталь", "Шлиф", 60, 16400, 0, 1, 1, "#2b3038"],
-    ["DSH", "Heavy", "Классический", "Латунь", "Уплотнитель", 64, 13900, 0, 1, 0, "#c8b79a"],
-    ["DSH", "Mini", "Мини", "Латунь", "Уплотнитель", 33, 8400, 0, 1, 0, "#c8b79a"],
-    ["Union", "Sputnik", "Дизайнерский", "Стекло", "Шлиф", 48, 21900, 1, 1, 1, "#8d949e"],
-    ["Zeus", "Boost", "Портативный", "Алюминий", "Магнит", 28, 7900, 0, 1, 1, "#4a5058"],
-    ["Craft", "Anchor", "Классический", "Нержавеющая сталь", "Резьба", 57, 14400, 0, 1, 1, "#2b3038"],
-    ["Kolba", "Flow", "Портативный", "Стекло", "Уплотнитель", 32, 6900, 0, 0, 1, "#dfe4ea"]
-  ];
-  const SEED_B = [
-    ["Upgrade Form", "Classic", "Глина", "Классическая", "Уплотнитель", 20, 1900, 1, 1, "#8a6a52"],
-    ["Upgrade Form", "Turbo", "Глина", "Турка", "Уплотнитель", 25, 2200, 1, 1, "#7a5a44"],
-    ["Oblako", "Phunnel M", "Глина", "Фуннель", "Уплотнитель", 22, 2400, 1, 1, "#9a7a5e"],
-    ["Oblako", "Phunnel L", "Глина", "Фуннель", "Шлиф", 28, 2700, 0, 1, "#9a7a5e"],
-    ["Moon", "Glass Phunnel", "Стекло", "Фуннель", "Шлиф", 20, 3400, 1, 1, "#cfd6de"],
-    ["Werkbund", "Turbo", "Керамика", "Турка", "Шлиф", 24, 3100, 0, 1, "#6f7a86"],
-    ["ST", "Clay Classic", "Глина", "Классическая", "Уплотнитель", 18, 1500, 0, 0, "#8a6a52"],
-    ["Gusto", "Turkish", "Глина", "Турка", "Уплотнитель", 26, 2000, 1, 1, "#7a5a44"],
-    ["Ceramo", "Funnel Pro", "Керамика", "Фуннель", "Магнит", 23, 2900, 0, 1, "#a89078"],
-    ["Darkside", "Silicone", "Силикон", "Прямоток", "Уплотнитель", 20, 1200, 1, 0, "#3d444d"],
-    ["DSH", "Flat", "Камень", "Плоская", "Шлиф", 16, 3900, 0, 1, "#5c6470"],
-    ["Union", "Stone Bowl", "Камень", "Классическая", "Шлиф", 21, 4200, 0, 1, "#6b7280"],
-    ["Nano", "Travel", "Силикон", "Прямоток", "Магнит", 15, 990, 0, 0, "#2b3038"],
-    ["Craft", "Direct", "Глина", "Прямоток", "Резьба", 22, 2100, 0, 1, "#8a6a52"]
-  ];
-
-  function ensure() {
-    const db = read() || {};
-    db.devices = Array.isArray(db.devices) ? db.devices : [];
-    db.coils = Array.isArray(db.coils) ? db.coils : [];
-    db.meta = db.meta || {};
-    let dirty = false;
-    if (!Array.isArray(db.hookahs) || !Array.isArray(db.bowls)) {
-      if (!db.meta.hookahSeeded) {
-        db.hookahs = SEED_H.map((r, i) => ({
-          id: `hk-${1795000000000 + i * 977}-${i.toString(16)}`,
-          brand: r[0], model: r[1], type: r[2], material: r[3], port: r[4],
-          height: r[5], price: r[6], popular: !!r[7], purge: !!r[8], diffuser: !!r[9], tone: r[10], image: "",
-          description: `${r[2]} кальян ${r[0]} ${r[1]}. Шахта — ${r[3].toLowerCase()}, посадка чаши — ${r[4].toLowerCase()}. Высота ${r[5]} см.${r[8] ? " Продувка мягкая, без брызг в колбу." : ""}${r[9] ? " Диффузор в комплекте — тяга заметно тише." : ""}`
-        }));
-        db.bowls = SEED_B.map((r, i) => ({
-          id: `bl-${1795000500000 + i * 911}-${i.toString(16)}`,
-          brand: r[0], name: r[1], material: r[2], form: r[3], mount: r[4],
-          capacity: r[5], price: r[6], popular: !!r[7], kaloud: !!r[8], tone: r[9], image: "",
-          description: `${r[3]} чаша из ${r[2].toLowerCase()}и. Загрузка около ${r[5]} г, крепление — ${r[4].toLowerCase()}.${r[8] ? " Подходит под калауд и аналоги." : ""}`
-        }));
-        db.meta.hookahSeeded = true;
-      }
-      db.hookahs = db.hookahs || []; db.bowls = db.bowls || [];
-      dirty = true;
-    }
-    (db.hookahs || []).forEach((h) => { h.price = Number(h.price || 0); h.height = Number(h.height || 0); if ("bowls" in h) { delete h.bowls; dirty = true; } });
-    (db.bowls || []).forEach((b) => { b.price = Number(b.price || 0); b.capacity = Number(b.capacity || 0); if ("hookahs" in b) { delete b.hookahs; dirty = true; } });
-    if (dirty) write(db);
-    return db;
-  }
-  if (!$("itemRoot")) ensure();
 
   window.VHKinds = {
     hookahs: {
@@ -377,7 +311,7 @@
       });
     }
     function persist(item, silent) {
-      const db2 = ensure();
+      const db2 = read();
       const arr = db2[k] = db2[k] || [];
       const i = arr.findIndex((x) => x.id === item.id);
       if (i >= 0) arr[i] = Object.assign({}, arr[i], item); else arr.push(item);
@@ -426,22 +360,22 @@
     g("_new").addEventListener("click", () => { A[k].editing = null; g("_sel").value = ""; fillForm(null); toast("Форма очищена"); });
     g("_del").addEventListener("click", () => {
       if (!A[k].editing) return toast("Выберите позицию");
-      const db2 = ensure();
+      const db2 = read();
       const idx = (db2[k] || []).findIndex((x) => x.id === A[k].editing);
       if (idx < 0) return;
       const removed = db2[k][idx], name = label(removed);
       db2[k].splice(idx, 1);
       db2.meta.updatedAt = new Date().toISOString();
-      write(db2);
+      if (!write(db2)) return toast("Не удалось сохранить удаление");
       A[k].editing = null; g("_sel").value = ""; fillForm(null); fillSelect();
       window.dispatchEvent(new Event("vh:kinds"));
       toast(`Удалено: ${name}`, {
         label: "Вернуть",
         fn: () => {
-          const d3 = ensure();
+          const d3 = read();
           d3[k].splice(Math.min(idx, d3[k].length), 0, removed);
           d3.meta.updatedAt = new Date().toISOString();
-          write(d3); fillSelect();
+          if (!write(d3)) return toast("Не удалось восстановить позицию"); fillSelect();
           window.dispatchEvent(new Event("vh:kinds"));
           toast("Возвращено");
         }
@@ -466,6 +400,7 @@
   }
 
   function boot() {
+    if (!$("admin")) return;
     styles();
     if ($("admin")) { ["hookahs", "bowls"].forEach(buildAdmin); openAdminFromHash(); }
     window.addEventListener("vh:db", () => { ["hookahs", "bowls"].forEach((k) => { if (A[k]) A[k].fillSelect(); }); });

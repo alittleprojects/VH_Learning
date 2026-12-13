@@ -79,22 +79,23 @@
     return data;
   }
 
-  function loadDb() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return normalize(JSON.parse(saved));
-    } catch (e) { console.warn(e); }
-    return normalize(clone(window.CATALOG_DATA || { devices: [], coils: [] }));
+  function loadDb() { return normalize(window.VHStore.read()); }
+
+  function reloadDb() {
+    db = loadDb();
+    compatibility = null;
   }
 
   function saveDb() {
     compatibility = null;
     try {
-      db.meta.updatedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      window.VHStore.write(db, "app");
+      return true;
     } catch (e) {
-      toast("Не удалось сохранить: хранилище браузера переполнено.");
+      reloadDb();
+      toast("Не удалось сохранить. Проверьте место в хранилище браузера.");
       console.error(e);
+      return false;
     }
   }
 
@@ -626,6 +627,7 @@
 
   on("deviceForm", "submit", (e) => {
     e.preventDefault();
+    reloadDb();
     const brand = getBrand("d");
     const model = ($("dModel")?.value || "").trim();
     if (!brand || !model) return toast("Укажи производителя и модель устройства.");
@@ -642,9 +644,10 @@
     };
 
     const idx = db.devices.findIndex((d) => d.id === id);
-    if (idx >= 0) db.devices[idx] = item; else db.devices.push(item);
+    if (idx >= 0) db.devices[idx] = { ...db.devices[idx], ...item }; else db.devices.push(item);
 
-    saveDb(); renderAll();
+    if (!saveDb()) return;
+    renderAll();
     if (deviceSelect) { deviceSelect.value = id; deviceSelect.dispatchEvent(new Event("change")); }
     toast("Устройство сохранено — страница создана", {
       label: "Открыть", fn: () => { window.location.href = itemUrl("device", id); }
@@ -656,11 +659,18 @@
   on("deleteDevice", "click", () => {
     const id = deviceSelect?.value;
     if (!id) return toast("Выбери устройство для удаления.");
+    reloadDb();
     const snapshot = clone(db);
     db.devices = db.devices.filter((d) => d.id !== id);
-    saveDb(); renderAll();
+    if (!saveDb()) return;
+    const deletedAt = db.meta.updatedAt;
+    renderAll();
     toast("Устройство удалено", {
-      label: "Отменить", fn: () => { db = normalize(snapshot); saveDb(); renderAll(); }
+      label: "Отменить", fn: () => {
+        if (loadDb().meta.updatedAt !== deletedAt) return toast("Каталог изменился. Отмена недоступна.");
+        db = normalize(snapshot);
+        if (saveDb()) renderAll();
+      }
     });
   });
 
@@ -702,6 +712,7 @@
 
   on("coilForm", "submit", (e) => {
     e.preventDefault();
+    reloadDb();
     const brand = getBrand("c");
     const name = getSeries();
     if (!brand || !name) return toast("Укажи производителя и серию картриджа.");
@@ -717,7 +728,7 @@
     };
 
     const idx = db.coils.findIndex((c) => c.id === id);
-    if (idx >= 0) db.coils[idx] = item; else db.coils.push(item);
+    if (idx >= 0) db.coils[idx] = { ...db.coils[idx], ...item }; else db.coils.push(item);
 
     /* Привязка к устройствам */
     db.devices.forEach((d) => {
@@ -726,7 +737,8 @@
       d.coils = [...set];
     });
 
-    saveDb(); renderAll();
+    if (!saveDb()) return;
+    renderAll();
     if (coilSelect) { coilSelect.value = id; coilSelect.dispatchEvent(new Event("change")); }
     toast("Картридж сохранён и привязан к устройствам", {
       label: "Открыть", fn: () => { window.location.href = itemUrl("coil", id); }
@@ -738,12 +750,19 @@
   on("deleteCoil", "click", () => {
     const id = coilSelect?.value;
     if (!id) return toast("Выбери испаритель для удаления.");
+    reloadDb();
     const snapshot = clone(db);
     db.coils = db.coils.filter((c) => c.id !== id);
     db.devices.forEach((d) => { d.coils = (d.coils || []).filter((cid) => cid !== id); });
-    saveDb(); renderAll();
+    if (!saveDb()) return;
+    const deletedAt = db.meta.updatedAt;
+    renderAll();
     toast("Испаритель удалён", {
-      label: "Отменить", fn: () => { db = normalize(snapshot); saveDb(); renderAll(); }
+      label: "Отменить", fn: () => {
+        if (loadDb().meta.updatedAt !== deletedAt) return toast("Каталог изменился. Отмена недоступна.");
+        db = normalize(snapshot);
+        if (saveDb()) renderAll();
+      }
     });
   });
 
@@ -762,7 +781,7 @@
 
   /* --- Экспорт / Импорт / Сброс --- */
   on("exportBtn", "click", () => {
-    db.meta.updatedAt = new Date().toISOString();
+    reloadDb();
     const content = `window.CATALOG_DATA = ${JSON.stringify(db, null, 2)};\n`;
     const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -785,8 +804,12 @@
         if (start === -1) throw new Error("Не найден объект базы");
         parsed = JSON.parse(text.slice(start + 1, end === -1 ? undefined : end));
       }
+      if (!window.VHStore.valid(parsed)) throw new Error("Неверная структура базы");
+      const current = loadDb();
+      for (const k of ["hookahs", "bowls"]) parsed[k] ??= current[k] || [];
       db = normalize(parsed);
-      saveDb(); renderAll();
+      if (!saveDb()) return;
+      renderAll();
       toast("База импортирована");
     } catch (e) {
       toast("Не удалось импортировать файл. Проверь формат.");
@@ -797,6 +820,8 @@
   on("resetBtn", "click", () => {
     if (!confirm("Сбросить локальные изменения и вернуть демо-базу?")) return;
     localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new CustomEvent("vh:change", { detail: "reset" }));
+    compatibility = null;
     db = normalize(clone(window.CATALOG_DATA || { devices: [], coils: [] }));
     compatSelection = new Set();
     coilDeviceSelection = new Set();
@@ -1003,6 +1028,8 @@
     renderMistakes();
   }
 
+  window.addEventListener("vh:db", reloadDb);
+  window.addEventListener("pageshow", e => { if (e.persisted) reloadDb(); });
   injectStyles();
   buildPickers();
   renderAll();

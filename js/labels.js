@@ -141,14 +141,6 @@
     return data;
   }
 
-  const nativeSet = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function (key, value) {
-    if (key === DB_KEY && typeof value === "string") {
-      try { value = JSON.stringify(stamp(JSON.parse(value))); } catch {}
-    }
-    nativeSet(key, value);
-  };
-
   function commit(kind) {
     const d = currentDevice(), idn = identity();
     if (d && d.id) OVR.byId[d.id] = kind;
@@ -157,7 +149,7 @@
     saveOvr();
     const fresh = read();
     if (fresh && Array.isArray(fresh.devices)) {
-      try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {}
+      try { window.VHStore.write(fresh, "labels"); } catch {}
     }
     rebuild();
     passAll();
@@ -432,7 +424,7 @@
     while ((n = w.nextNode())) fixText(n);
   }
   function flush() { raf = 0; const list = [...queued]; queued.clear(); busy = true; for (const n of list) if (n.isConnected) scan(n); busy = false; }
-  function push(n) { queued.add(n); if (!raf) raf = requestAnimationFrame(flush); }
+  function push(n) { if ((n.nodeType === 1 ? n : n.parentElement)?.closest("#btRoot,.checks")) return; queued.add(n); if (!raf) raf = requestAnimationFrame(flush); }
   function passAll() { scan(document.body); }
 
   const mo = new MutationObserver((ms) => {
@@ -446,13 +438,9 @@
   function refresh() { rebuild(); passAll(); if ($("ptField")) softSync(); }
 
   function boot() {
-    styles(); rebuild();
-    const fresh = read();
-    if (fresh && Array.isArray(fresh.devices)) { try { localStorage.setItem(DB_KEY, JSON.stringify(fresh)); } catch {} }
-    rebuild(); build(); passAll();
+    styles(); rebuild(); build(); passAll();
     mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] });
-    setTimeout(passAll, 700);
-    setTimeout(passAll, 2200);
+
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
@@ -460,11 +448,11 @@
 
   window.addEventListener("vh:db", refresh);
   window.addEventListener("storage", (e) => { if (e.key === DB_KEY || e.key === OVR_KEY) refresh(); });
-  window.addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) { mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] }); refresh(); } });
   window.addEventListener("pagehide", () => { mo.disconnect(); cancelAnimationFrame(raf); });
 
   window.VHParts = {
-    word, count, nomPl, genPl, genSg,
+    stamp, word, count, nomPl, genPl, genSg,
     abbr: (k) => ABBR[k] || ABBR.part,
     kindOfDevice: supportOf, kindOfPart: partKind,
     supportOf: (id) => supportOf(db.devices.find((x) => x.id === id)),

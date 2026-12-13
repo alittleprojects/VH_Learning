@@ -2,7 +2,7 @@
   "use strict";
   if (window.VHCloud) return;
 
-  const DB_KEY = "vape_academy_catalog_v6";
+  const store = window.VHStore;
   const CFG_KEY = "vh_cloud_cfg_v1";
   const STATE_KEY = "vh_reload_state_v1";
   const me = document.currentScript;
@@ -11,7 +11,6 @@
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const now = () => Date.now();
-  const store = () => (window.VHPerf ? window.VHPerf.db() : null);
 
   function detect() {
     const h = location.hostname, seg = location.pathname.split("/").filter(Boolean);
@@ -32,16 +31,15 @@
   const canWrite = () => canRead() && Boolean(cfg.token);
 
   let status = canRead() ? "idle" : "local", lastSync = 0, lastError = "";
-  let pushing = false, pullTimer = 0, pushTimer = 0, suppress = false, pending = null, applyTimer = 0;
+  let pushing = false, pullTimer = 0, pushTimer = 0, again = false, pending = null, applyTimer = 0;
   const log = [];
 
   const note = (text, kind) => { log.unshift({ t: new Date(), text, kind: kind || "info" }); if (log.length > 8) log.pop(); paintLog(); };
   function setStatus(s, err) { status = s; lastError = err || ""; if (s === "ok") lastSync = now(); paintPill(); paintPanel(); }
 
-  const readLocal = () => { try { const r = localStorage.getItem(DB_KEY); return r ? JSON.parse(r) : null; } catch { return null; } };
-  function writeLocal(d) { suppress = true; try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch {} setTimeout(() => { suppress = false; }, 140); }
+  const readLocal = store.read;
   const stamp = (d) => { const t = Date.parse(d?.meta?.updatedAt || ""); return Number.isFinite(t) ? t : 0; };
-  const valid = (d) => d && Array.isArray(d.devices) && Array.isArray(d.coils);
+  const valid = store.valid;
 
   function parseCatalog(text) {
     const s = String(text || "").trim();
@@ -87,7 +85,7 @@
     try {
       const bin = atob(String(j.content || "").replace(/\s/g, ""));
       d = parseCatalog(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    } catch {}
+    } catch { throw new Error("Не удалось прочитать текущую базу GitHub. Отправка остановлена."); }
     return { sha: j.sha, db: d };
   }
   async function putContent(url, content, sha, message) {
@@ -128,35 +126,38 @@
   }
 
   async function push(force) {
-    if (!canWrite() || pushing) return;
+    if (!canWrite()) return;
+    if (pushing) { again = true; return; }
+    clearTimeout(pushTimer);
     const local = readLocal();
-    if (!valid(local)) return note("Нечего отправлять: база пуста", "warn");
+    if (!valid(local)) return note("Неверная структура базы", "warn");
+    const target = apiUrl(), branch = cfg.branch, base = store.pending();
     pushing = true; setStatus("syncing");
     try {
-      let { sha, db: remote } = await apiGet();
-      if (remote && cfg.strict && !force && stamp(remote) > stamp(local)) {
-        pushing = false; setStatus("warn", "В репозитории более новая версия");
+      const { sha, db: remote } = await apiGet();
+      if (target !== apiUrl() || branch !== cfg.branch || !canWrite()) throw new Error("Настройки изменились");
+      if (remote && cfg.strict && !force &&
+          (stamp(remote) > stamp(local) || (base && stamp(remote) > Date.parse(base)))) {
+        setStatus("warn", "В репозитории более новая версия");
         note("Отправка остановлена: удалённая база новее", "warn");
-        if (confirm("В репозитории база новее вашей локальной. Перезаписать её вашей версией?")) return push(true);
-        return;
+        if (!confirm("В репозитории база изменилась. Перезаписать её вашей версией?")) return;
       }
-      local.meta = local.meta || {};
-      local.meta.updatedAt = new Date().toISOString();
-      writeLocal(local);
-      const counts = `${local.devices.length} устр. / ${local.coils.length} картр.`;
-      try { await apiPut(local, sha, `V&H: обновление каталога · ${counts}`); }
-      catch (e) {
-        if (/Конфликт/.test(e.message)) { const a = await apiGet(); await apiPut(local, a.sha, `V&H: обновление каталога · ${counts}`); }
-        else throw e;
+      if (stamp(readLocal()) !== stamp(local)) { again = true; return; }
+      const counts = local.devices.length + " устр. / " + local.coils.length + " картр.";
+      await apiPut(local, sha, "V&H: обновление каталога · " + counts);
+      if (stamp(readLocal()) === stamp(local)) store.mark(null);
+      else if (store.pending() !== null) {
+        store.mark(local.meta.updatedAt);
+        again = true;
       }
       setStatus("ok"); note(`Отправлено · ${counts}`, "ok");
     } catch (e) { setStatus("error", e.message); note(`Ошибка отправки: ${e.message}`, "err"); }
-    finally { pushing = false; }
+    finally { pushing = false; if (again) { again = false; queuePush(); } }
   }
   function queuePush() {
-    if (!canWrite() || !cfg.autoPush || suppress) return;
+    if (!canWrite() || !cfg.autoPush || store.pending() === null) return;
     clearTimeout(pushTimer); setStatus("dirty");
-    pushTimer = setTimeout(() => push(false), 1600);
+    pushTimer = setTimeout(() => { if (cfg.autoPush && store.pending() !== null) push(false); }, 1600);
   }
 
   const editing = () => {
@@ -181,7 +182,7 @@
     } catch {}
   }
   function applyRemote(d, quiet) {
-    writeLocal(d);
+    store.write(d, "remote");
     lastSync = now();
     note(`Получена база · ${d.devices.length} устр. / ${d.coils.length} картр.`, "ok");
     if (quiet) return;
@@ -192,8 +193,9 @@
     pending = d;
     toast("Каталог обновлён в репозитории", { label: "Применить", fn: () => { clearTimeout(applyTimer); const x = pending; pending = null; if (x) applyRemote(x); } });
     clearTimeout(applyTimer);
+    if ($("admin")) return;
     applyTimer = setTimeout(() => {
-      if (!pending) return;
+      if (!pending || store.pending() !== null) return;
       if (editing()) return offerRemote(pending);
       const x = pending; pending = null; applyRemote(x);
     }, 9000);
@@ -201,7 +203,7 @@
 
   let pulling = null;
   async function pull(initial) {
-    if (!canRead() || document.hidden) return;
+    if (!canRead() || document.hidden || pushing) return;
     if (!initial && !cfg.autoPull) return;
     const url = rawUrl();
     if (pulling?.url === url) return;
@@ -212,11 +214,15 @@
       const remote = await fetchRemote(url, initial ? 6000 : 9000, "no-cache");
       if (pulling !== request || rawUrl() !== url) return;
       const local = readLocal();
-      if (!valid(local)) { applyRemote(remote, true); setStatus("ok"); return; }
+      if (store.pending() !== null) {
+        setStatus("dirty");
+        if (!pushing) queuePush();
+        return;
+      }
       const rs = stamp(remote), ls = stamp(local);
-      if (rs > ls) { initial ? (applyRemote(remote, true), setStatus("ok")) : (setStatus("ok"), offerRemote(remote)); return; }
+      if (rs > ls) { initial && !$("admin") ? (applyRemote(remote, true), setStatus("ok")) : (setStatus("ok"), offerRemote(remote)); return; }
       setStatus("ok");
-      if (ls > rs && canWrite() && cfg.autoPush) queuePush();
+
     } catch (e) {
       if (pulling !== request || rawUrl() !== url) return;
       if (!navigator.onLine) { setStatus("offline", "Нет сети"); }
@@ -231,10 +237,12 @@
     pullTimer = setInterval(() => pull(false), clamp(Number(cfg.interval) || 120, 30, 600) * 1000);
   }
 
-  const origSet = localStorage.setItem.bind(localStorage);
-  const origDel = localStorage.removeItem.bind(localStorage);
-  localStorage.setItem = function (k, v) { origSet(k, v); if (k === DB_KEY && !suppress) queuePush(); };
-  localStorage.removeItem = function (k) { origDel(k); if (k === DB_KEY && !suppress) queuePush(); };
+  window.addEventListener("vh:change", event => {
+    clearTimeout(applyTimer);
+    pending = null;
+    if (event.detail === "reset") { clearTimeout(pushTimer); store.mark(null); return; }
+    if (event.detail !== "remote") queuePush();
+  });
 
   let toastTimer = 0;
   function toast(text, action) {
@@ -377,12 +385,18 @@
     const tg = (id, key, after) => $(id).addEventListener("click", () => { cfg[key] = !cfg[key]; saveCfg(); paintPanel(); after && after(); });
     tg("clPushTg", "autoPush"); tg("clPullTg", "autoPull", watch); tg("clStrictTg", "strict");
     $("clInterval").addEventListener("input", (e) => { cfg.interval = Number(e.target.value); saveCfg(); paintPanel(); watch(); });
-    $("clConnect").addEventListener("click", async () => { if (!canWrite()) return toast("Заполните репозиторий и токен"); saveCfg(); await push(true); watch(); });
+    $("clConnect").addEventListener("click", async () => { if (!canWrite()) return toast("Заполните репозиторий и токен"); saveCfg(); await push(false); watch(); });
     $("clSend").addEventListener("click", () => push(false));
     $("clGet").addEventListener("click", async () => {
       if (!canRead()) return toast("Укажите репозиторий");
+      if (store.pending() !== null && !confirm("Заменить неотправленные изменения версией GitHub?")) return;
       setStatus("syncing");
-      try { applyRemote(await fetchRemote(`${rawUrl()}?cb=${now()}`, 9000, "no-store")); } catch (e) { setStatus("error", e.message); note(`Не удалось забрать: ${e.message}`, "err"); }
+      try {
+        const before = stamp(readLocal()), url = rawUrl();
+        const fresh = await fetchRemote(url + "?cb=" + now(), 9000, "no-store");
+        if (url !== rawUrl() || before !== stamp(readLocal())) return note("Данные изменились. Повторите загрузку", "warn");
+        applyRemote(fresh);
+      } catch (e) { setStatus("error", e.message); note(`Не удалось забрать: ${e.message}`, "err"); }
     });
     $("clTest").addEventListener("click", async () => {
       if (!canWrite()) return toast("Нужен токен");
@@ -432,17 +446,18 @@
     return [main, ...extra];
   }
 
-  window.addEventListener("vh:kinds", queuePush);
+  window.addEventListener("pageshow", e => { if (e.persisted) { watch(); pull(false); } });
   window.VHCloud = { uploadPhoto, push: () => push(true), pull: () => pull(false), get status() { return status; } };
 
   /* ---------- НЕБЛОКИРУЮЩИЙ СТАРТ ---------- */
   (async () => {
     styles(); buildPill();
-    for (const src of appList()) await loadScript(src);
+    await Promise.all(appList().map(loadScript));
     buildPanel(); restorePlace();
     note(canWrite() ? "Автосинхронизация активна" : canRead() ? "Автообновление активно" : "Работа локально", canRead() ? "ok" : "warn");
     window.VHPerf ? window.VHPerf.idle(() => pull(true), 1200) : setTimeout(() => pull(true), 300);
     watch();
+    if ($("admin") && store.pending() !== null) queuePush();
   })();
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(false); });

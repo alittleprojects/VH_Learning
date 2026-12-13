@@ -18,10 +18,10 @@
   function db() {
     let r = null;
     try { r = localStorage.getItem(DB); } catch {}
-    if (r === raw && cache) return cache;
+    if (r === raw && cache && window.CATALOG_DATA) return cache;
     raw = r; rev++;
     let d = null;
-    try { d = r ? JSON.parse(r) : (window.CATALOG_DATA ? JSON.parse(JSON.stringify(window.CATALOG_DATA)) : null); } catch {}
+    d = window.VHStore?.read() || window.CATALOG_DATA;
     d = d || {};
     d.meta = d.meta || {};
     d.devices = Array.isArray(d.devices) ? d.devices : [];
@@ -41,10 +41,7 @@
     clearTimeout(nT);
     nT = setTimeout(() => { db(); window.dispatchEvent(new CustomEvent("vh:db", { detail: { rev } })); }, 110);
   }
-  const nSet = localStorage.setItem.bind(localStorage);
-  const nDel = localStorage.removeItem.bind(localStorage);
-  localStorage.setItem = function (k, v) { nSet(k, v); if (k === DB) notify(); };
-  localStorage.removeItem = function (k) { nDel(k); if (k === DB) notify(); };
+  window.addEventListener("vh:change", notify);
   window.addEventListener("storage", (e) => { if (e.key === DB) notify(); });
   document.addEventListener("visibilitychange", () => {
     window.dispatchEvent(new CustomEvent("vh:visibility", { detail: { hidden: document.hidden } }));

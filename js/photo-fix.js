@@ -93,37 +93,14 @@
     try { const r = localStorage.getItem(DB_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
   }
 
-  const nativeSet = localStorage.setItem.bind(localStorage);
+  computeVersion(readDb() || window.CATALOG_DATA);
 
-  localStorage.setItem = function (key, value) {
-    if (key === DB_KEY && typeof value === "string") {
-      try {
-        const parsed = JSON.parse(value);
-        const { db, changed } = normalizeDb(parsed);
-        if (changed) {
-          db.meta = db.meta || {};
-          db.meta.updatedAt = new Date().toISOString();
-          computeVersion(db);
-          value = JSON.stringify(db);
-          scheduleProbe();
-          repaintAll();
-        }
-      } catch {}
-    }
-    nativeSet(key, value);
-  };
-
-  (function initialNormalize() {
-    const db = readDb();
-    if (!db) { computeVersion(window.CATALOG_DATA || null); return; }
-    const { db: fixed, changed } = normalizeDb(db);
-    computeVersion(fixed);
-    if (changed) {
-      fixed.meta = fixed.meta || {};
-      fixed.meta.updatedAt = new Date().toISOString();
-      try { nativeSet(DB_KEY, JSON.stringify(fixed)); } catch {}
-    }
-  })();
+  function photoItems(db) {
+    return ["devices", "coils", "hookahs", "bowls"].flatMap(k =>
+      (db[k] || []).flatMap(x => window.VHHookah.photos(x).map(image => ({
+        ...x, image, id: k + ":" + x.id + ":" + image
+      }))));
+  }
 
   /* ================= СТИЛИ ================= */
   function styles() {
@@ -282,6 +259,7 @@
     const run = () => repaintAll();
     const mo = new MutationObserver((muts) => {
       for (const m of muts) {
+        if (m.target.closest?.("#btRoot")) continue;
         if (m.type === "attributes") { process(m.target); continue; }
         m.addedNodes && m.addedNodes.forEach((n) => {
           if (n.nodeType !== 1) return;
@@ -292,11 +270,11 @@
     });
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
     run();
-    window.addEventListener("pagehide", () => mo.disconnect());
+    window.addEventListener("pageshow", e => { if (e.persisted) run(); });
   }
 
   /* ================= ДИАГНОСТИКА В АДМИНКЕ ================= */
-  let panel = null, probeToken = 0, probeTimer = 0, results = null, probing = false;
+  let panel = null, probeToken = 0, results = null, probing = false;
 
   function buildPanel() {
     const admin = $("admin");
@@ -334,7 +312,7 @@
     });
     $("pfCopy").addEventListener("click", async () => {
       const db = readDb() || window.CATALOG_DATA || {};
-      const items = [].concat(db.devices || [], db.coils || []).filter((x) => x.image);
+      const items = photoItems(db);
       const missing = results ? items.filter((x) => results.bad.has(x.id)) : items;
       const text = missing.map((x) => tailOf(x.image) || x.image).join("\n") || "Все фото на месте";
       try { await navigator.clipboard.writeText(text); }
@@ -356,7 +334,7 @@
   function paintPanel() {
     if (!panel) return;
     const db = readDb() || window.CATALOG_DATA || {};
-    const items = [].concat(db.devices || [], db.coils || []).filter((x) => x && x.image);
+    const items = photoItems(db);
     const total = items.length;
     const ok = results ? results.ok.size : 0;
     const bad = results ? results.bad.size : 0;
@@ -410,7 +388,7 @@
   async function runProbe(force) {
     if (!panel || probing) return;
     const db = readDb() || window.CATALOG_DATA || {};
-    const items = [].concat(db.devices || [], db.coils || []).filter((x) => x && x.image);
+    const items = photoItems(db);
     if (!items.length) { results = { ok: new Set(), bad: new Set() }; paintPanel(); return; }
 
     probing = true;
@@ -426,7 +404,7 @@
         const good = await probeOne(x.image);
         if (token !== probeToken) return;
         good ? ok.add(x.id) : bad.add(x.id);
-        paintPanel();
+        if ((ok.size + bad.size) % 10 === 0) paintPanel();
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
@@ -435,10 +413,11 @@
     paintPanel();
   }
 
-  function scheduleProbe() {
+  function invalidate() {
     if (!panel) return;
-    clearTimeout(probeTimer);
-    probeTimer = setTimeout(() => runProbe(false), 2200);
+    probeToken++; probing = false; results = null;
+    $("pfList").textContent = "Нажмите «Проверить фото» для проверки всех категорий.";
+    paintPanel();
   }
 
   /* ================= СТАРТ ================= */
@@ -446,7 +425,7 @@
     styles();
     observe();
     buildPanel();
-    if (panel) scheduleProbe();
+    window.addEventListener("vh:change", invalidate);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
@@ -456,12 +435,12 @@
     if (e.key !== DB_KEY) return;
     computeVersion(readDb());
     repaintAll();
-    scheduleProbe();
+    invalidate();
   });
 
   window.VHPhotoFix = {
     recheck: () => runProbe(true),
     refresh: () => { try { sessionStorage.setItem(BUST_KEY, String(Date.now())); } catch {} computeVersion(readDb()); repaintAll(); },
-    candidates
+    normalizeDb, candidates
   };
 })();
