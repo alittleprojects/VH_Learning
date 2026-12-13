@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-07T18:43:41.904Z",
+    "updatedAt": "2026-12-13T17:28:13.927Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -1265,6 +1265,90 @@ window.CATALOG_DATA = {
       "image": "",
       "part": "cartridge",
       "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797181956591-eac87",
+      "brand": "Smoant",
+      "name": "S1-Coil",
+      "resistance": "0.4Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s1-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797181999189-fa44f",
+      "brand": "Smoant",
+      "name": "S2-Coil",
+      "resistance": "0.6Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s2-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797182029872-55cf9",
+      "brand": "Smoant",
+      "name": "S3-Coil",
+      "resistance": "1.2Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s3-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797182069964-91133",
+      "brand": "Smoant",
+      "name": "S4-Coil",
+      "resistance": "0.35Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s4-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797182107355-ae301",
+      "brand": "Smoant",
+      "name": "S5-Coil",
+      "resistance": "0.55Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s5-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797182138933-b5e17",
+      "brand": "Smoant",
+      "name": "S6-Coil",
+      "resistance": "1.1Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s6-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797182179988-62239",
+      "brand": "Smoant",
+      "name": "S7-Coil",
+      "resistance": "0.3",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/s7-coil.webp",
+      "part": "coil",
+      "partSrc": "auto"
     }
   ],
   "devices": [
@@ -2251,7 +2335,15 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/pasito_pro-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797181956591-eac87",
+        "coil-1797181999189-fa44f",
+        "coil-1797182029872-55cf9",
+        "coil-1797182069964-91133",
+        "coil-1797182107355-ae301",
+        "coil-1797182138933-b5e17",
+        "coil-1797182179988-62239"
+      ],
       "support": "coil",
       "supportSrc": "user"
     },
@@ -2264,7 +2356,15 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/knight40-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797181956591-eac87",
+        "coil-1797181999189-fa44f",
+        "coil-1797182029872-55cf9",
+        "coil-1797182069964-91133",
+        "coil-1797182107355-ae301",
+        "coil-1797182138933-b5e17",
+        "coil-1797182179988-62239"
+      ],
       "support": "coil",
       "supportSrc": "user"
     },
@@ -2277,7 +2377,15 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/charon_baby+-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797181956591-eac87",
+        "coil-1797181999189-fa44f",
+        "coil-1797182029872-55cf9",
+        "coil-1797182069964-91133",
+        "coil-1797182107355-ae301",
+        "coil-1797182138933-b5e17",
+        "coil-1797182179988-62239"
+      ],
       "support": "coil",
       "supportSrc": "user"
     },
@@ -2290,7 +2398,15 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/santi.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797181956591-eac87",
+        "coil-1797181999189-fa44f",
+        "coil-1797182029872-55cf9",
+        "coil-1797182069964-91133",
+        "coil-1797182107355-ae301",
+        "coil-1797182138933-b5e17",
+        "coil-1797182179988-62239"
+      ],
       "support": "coil",
       "supportSrc": "user"
     },
