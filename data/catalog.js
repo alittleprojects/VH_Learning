@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-13T18:05:35.437Z",
+    "updatedAt": "2026-12-13T18:15:33.365Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -276,33 +276,9 @@ window.CATALOG_DATA = {
       "name": "Ursa Cartridge",
       "resistance": "0.8Ω",
       "type": "картридж",
-      "price": 420,
-      "image": "",
-      "description": "Для Ursa Nano / Ursa Nano Pro.",
-      "part": "cartridge",
-      "partSrc": "auto"
-    },
-    {
-      "id": "lost-ursa-10",
-      "brand": "Lost Vape",
-      "name": "Ursa Cartridge",
-      "resistance": "1.0Ω",
-      "type": "картридж",
-      "price": 420,
-      "image": "",
-      "description": "Для Ursa Nano / Ursa Nano Pro.",
-      "part": "cartridge",
-      "partSrc": "auto"
-    },
-    {
-      "id": "lost-orion-08",
-      "brand": "Lost Vape",
-      "name": "Orion Cartridge",
-      "resistance": "0.8Ω",
-      "type": "картридж",
-      "price": 420,
-      "image": "",
-      "description": "Для Orion Art / Orion Q.",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/LostVape/ursa_0.8.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1349,6 +1325,42 @@ window.CATALOG_DATA = {
       "image": "images/coils/Smoant/s7-coil.webp",
       "part": "coil",
       "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797185340746-9195c",
+      "brand": "Rincoe",
+      "name": "Manto Aio Coil",
+      "resistance": "0.15Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Rincoe/manto.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797185373453-33bd8",
+      "brand": "Rincoe",
+      "name": "Manto Aio Coil",
+      "resistance": "0.3Ω",
+      "type": "испаритель",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Rincoe/manto.webp",
+      "part": "coil",
+      "partSrc": "auto"
+    },
+    {
+      "id": "coil-1797185710512-c1abb",
+      "brand": "Lost Vape",
+      "name": "Ursa Cartridge",
+      "resistance": "0.6Ω",
+      "type": "картридж",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/LostVape/ursa_0.6.webp",
+      "part": "cartridge",
+      "partSrc": "auto"
     }
   ],
   "devices": [
@@ -1507,7 +1519,7 @@ window.CATALOG_DATA = {
       "image": "images/devices/LostVape/ursa_nano-converted.webp",
       "coils": [
         "lost-ursa-08",
-        "lost-ursa-10"
+        "coil-1797185710512-c1abb"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -2264,7 +2276,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Rincoe/manto_aio-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797185340746-9195c",
+        "coil-1797185373453-33bd8"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -2277,7 +2292,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Rincoe/manto-aio_plus-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797185340746-9195c",
+        "coil-1797185373453-33bd8"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -2290,7 +2308,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Rincoe/manto_aio_ultra-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797185340746-9195c",
+        "coil-1797185373453-33bd8"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -2303,7 +2324,10 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Rincoe/manto_aio_pro-converted.webp",
-      "coils": [],
+      "coils": [
+        "coil-1797185340746-9195c",
+        "coil-1797185373453-33bd8"
+      ],
       "support": "coil",
       "supportSrc": "auto"
     },
@@ -2564,8 +2588,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/LostVape/ursa_cap-converted.webp",
       "coils": [
-        "lost-ursa-10",
-        "lost-ursa-08"
+        "lost-ursa-08",
+        "coil-1797185710512-c1abb"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
@@ -2580,8 +2604,8 @@ window.CATALOG_DATA = {
       "popular": false,
       "image": "images/devices/LostVape/ursa_epoch-converted.webp",
       "coils": [
-        "lost-ursa-10",
-        "lost-ursa-08"
+        "lost-ursa-08",
+        "coil-1797185710512-c1abb"
       ],
       "support": "cartridge",
       "supportSrc": "auto"
