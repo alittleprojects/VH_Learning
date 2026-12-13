@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-13T18:15:33.365Z",
+    "updatedAt": "2026-12-13T18:37:38.281Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -1118,7 +1118,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Plonq/pl_0.4_3ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1130,7 +1130,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Plonq/pl_0.6_3ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1142,7 +1142,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Plonq/pl_0.85_3ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1166,7 +1166,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Plonq/pl_0.6_5ml.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1178,7 +1178,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Plonq/pl_0.85_5ml.webp.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
