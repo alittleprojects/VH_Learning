@@ -13,6 +13,15 @@
     return v ? `${v.toLocaleString("ru-RU")} ₽` : "цена не указана";
   };
   const uid = (p) => `${p}-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
+  document.addEventListener("click", e => {
+    const link = e.target.closest("a[data-catalog]");
+    if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const nav = window.navigation;
+    if (nav?.entries().some(entry => entry.index === nav.currentEntry?.index - 1 && entry.url === link.href)) {
+      e.preventDefault();
+      history.back();
+    }
+  });
   const itemUrl = (kind, id) => `item.html?type=${kind}&id=${encodeURIComponent(id)}`;
 
   /* Пути к фото резолвятся от текущей страницы — работает на любом аккаунте GitHub */
@@ -161,13 +170,17 @@
     const images = extra ? hk.photos(item).map(toFullUrl) : [];
     const imageSrc = extra ? images[0] || hk.art[kind](item) : toFullUrl(item.image);
     const category = kind === "bowls" ? "Чаши" : kind === "hookahs" ? "Кальяны" : isDevice ? "Устройства" : "Испарители / картриджи";
-    const catalogUrl = extra ? "index.html#k=" + kind : "index.html";
+    const nav = window.navigation;
+    const previous = nav?.entries().find(entry => entry.index === nav.currentEntry?.index - 1);
+    const fromCatalog = previous?.url && ["./", "index.html"].some(path =>
+      new URL(previous.url).pathname === new URL(path, location.href).pathname);
+    const catalogUrl = fromCatalog ? previous.url : extra ? "index.html#k=" + kind : "index.html";
 
     document.title = `${fullTitle} — V&H`;
 
     if (crumbs) {
       crumbs.innerHTML = `
-        <a href="${catalogUrl}">Каталог</a><span>/</span>
+        <a data-catalog href="${esc(catalogUrl)}">Каталог</a><span>/</span>
         <span>${category}</span><span>/</span>
         <b>${esc(fullTitle)}</b>`;
     }
@@ -213,7 +226,7 @@
           <div class="action-row">
             <button id="copyLink" class="primary-btn" type="button">🔗 Скопировать ссылку</button>
             <a class="ghost-btn" href="admin.html#${kind}=${encodeURIComponent(item.id)}">✏️ Редактировать</a>
-            <a class="ghost-btn" href="${catalogUrl}">← Каталог</a>
+            <a class="ghost-btn" data-catalog href="${esc(catalogUrl)}">← Каталог</a>
           </div>
         </aside>
       </section>

@@ -586,7 +586,7 @@
     const s = hashString();
     const url = s ? "#" + s : location.pathname + location.search;
     const d = typeof forced === "number" ? forced : (push ? depth() + 1 : depth());
-    try { const st = Object.assign({}, history.state, { btDepth: d }); push ? history.pushState(st, "", url) : history.replaceState(st, "", url); } catch {}
+    try { const st = Object.assign({}, history.state, { btDepth: d, btReturn: null }); push ? history.pushState(st, "", url) : history.replaceState(st, "", url); } catch {}
   }
   const syncHash = (push) => { if ((currentHash() || "") !== hashString()) writeHash(push); };
   function applyHash() {
@@ -716,7 +716,44 @@
     if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("btQ").focus(); $("btQ").select(); return; }
     if (e.key === "Escape") { if (S.q) { S.q = ""; update(); return; } if (isFlat(S.kind)) resetFlat(); else if (S.brand) backToBrands(); }
   });
-  window.addEventListener("popstate", () => { applyHash(); render(); measure(); });
+
+  // Keep the clicked row in place even when the catalog is rebuilt after Back.
+  root.addEventListener("click", e => {
+    const link = e.target.closest('a[href^="item.html?"]');
+    if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.target === "_blank") return;
+    const btReturn = { href: link.href, top: link.getBoundingClientRect().top, y: scrollY, limit };
+    history.replaceState({ ...history.state, btReturn }, "");
+    history.scrollRestoration = "manual";
+  }, true);
+
+  function restoreList() {
+    const pos = history.state?.btReturn;
+    applyHash();
+    if (pos) limit = Math.max(limit, pos.limit);
+    render(); measure();
+    if (!pos) return;
+    history.replaceState({ ...history.state, btReturn: null }, "");
+    const align = () => {
+      const row = Array.from(root.querySelectorAll('a[href^="item.html?"]')).find(a => a.href === pos.href);
+      scrollTo({ top: row ? scrollY + row.getBoundingClientRect().top - pos.top : pos.y, behavior: "instant" });
+    };
+    align();
+    // Late fonts and labels can change the row height after first paint.
+    const observer = new ResizeObserver(align);
+    observer.observe(root);
+    const events = ["wheel", "touchstart", "pointerdown", "keydown", "pagehide"];
+    function stop() {
+      observer.disconnect();
+      events.forEach(type => window.removeEventListener(type, stop, true));
+      clearTimeout(timer);
+    }
+    const timer = setTimeout(stop, 1200);
+    events.forEach(type => window.addEventListener(type, stop, true));
+    requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
+  }
+  window.addEventListener("popstate", () => {
+    if (history.state?.btReturn || currentHash() !== hashString()) restoreList();
+  });
 
   function onDb() {
     idxRev = -1; buildIndex();
@@ -743,11 +780,11 @@
     io.disconnect(); io.observe($("btSentinel"));
     measure();
   }
-  window.addEventListener("pageshow", (e) => { attach(); if (e.persisted) { idxRev = -1; applyHash(); render(); measure(); } });
+  window.addEventListener("pageshow", (e) => { attach(); if (e.persisted) { idxRev = -1; restoreList(); } });
   window.addEventListener("pagehide", () => { clearTimeout(qT); ro.disconnect(); io.disconnect(); });
 
   try { history.replaceState(Object.assign({}, history.state, { btDepth: depth() }), "", location.href); } catch {}
-  buildIndex(); applyHash(); render(); attach();
+  buildIndex(); restoreList(); attach();
   window.dispatchEvent(new Event("vh:catalog-ready"));
   P && P.finish();
 })();
