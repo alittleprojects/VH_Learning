@@ -22,7 +22,7 @@
     const n = parseFloat(m[0]);
     return s.replace(m[0], Number.isInteger(n) ? n.toFixed(1) : String(parseFloat(n.toFixed(2)))) + "Ω";
   };
-  const itemUrl = (k, id) => `item.html?type=${k === "devices" ? "device" : "coil"}&id=${encodeURIComponent(id)}`;
+  const itemUrl = (k, id) => `item.html?type=${k === "devices" ? "device" : k === "coils" ? "coil" : k}&id=${encodeURIComponent(id)}`;
 
   const FB = {
     device: ["устройство", "устройства", "устройство", "устройством", "устройстве", "устройства", "устройств"],
@@ -111,7 +111,7 @@
         label: `${x.brand || ""} ${title}`.trim(), key: norm(`${x.brand || ""} ${title}`),
         price: Number(x.price || 0), type: o.type || "", image, src,
         popular: !!x.popular, n: o.n || 0, rel: o.rel || "", badge: o.badge || "",
-        res: o.res || 0, fresh: m ? Number(m[1]) : 0, open: !!o.open,
+        res: o.res || 0, fresh: m ? Number(m[1]) : 0,
         hay: norm([x.brand, title, o.type, o.hay || "", x.price, x.description].join(" "))
       };
     };
@@ -297,9 +297,9 @@
   }
 
   function makeCard(e) {
-    const a = document.createElement(e.open ? "button" : "a");
+    const a = document.createElement("a");
     a.className = "bt-card";
-    if (e.open) { a.type = "button"; a.dataset.open = e.id; } else a.href = itemUrl(e.kind, e.id);
+    a.href = itemUrl(e.kind, e.id);
     a.innerHTML = `${e.popular ? '<span class="bt-hit">ХИТ</span>' : ""}
       <div class="bt-photo${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
       <div class="bt-cbody">
@@ -314,9 +314,9 @@
     return a;
   }
   function makeRow(e) {
-    const a = document.createElement(e.open ? "button" : "a");
+    const a = document.createElement("a");
     a.className = "bt-row";
-    if (e.open) { a.type = "button"; a.dataset.open = e.id; } else a.href = itemUrl(e.kind, e.id);
+    a.href = itemUrl(e.kind, e.id);
     a.innerHTML = `<div class="bt-thumb${e.src ? " has" : ""}">${e.src ? "<img>" : ""}<b>${esc(e.title)}</b></div>
       <div class="bt-rmain"><b></b><span class="bt-rsub">${esc(e.type)}${e.popular ? " · ХИТ" : ""}</span></div>
       <span class="bt-rlinks">${esc(e.badge || "")}</span><span class="bt-rprice">${money(e.price)}</span><span class="bt-rgo">→</span>`;
@@ -664,8 +664,6 @@
     limit = PAGE; render();
   });
   root.addEventListener("click", (e) => {
-    const op = e.target.closest("[data-open]");
-    if (op) { e.preventDefault(); window.dispatchEvent(new CustomEvent("vh:open", { detail: { kind: S.kind, id: op.dataset.open } })); return; }
     const fa = e.target.closest("[data-facet]");
     if (fa) {
       const f = fa.dataset.facet, v = fa.dataset.val, cur = S.facets[f] || [];

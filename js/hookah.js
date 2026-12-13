@@ -138,7 +138,7 @@
     if (dirty) write(db);
     return db;
   }
-  ensure();
+  if (!$("itemRoot")) ensure();
 
   window.VHKinds = {
     hookahs: {
@@ -150,7 +150,7 @@
         title: x.model || "", type: [x.type, x.material].filter(Boolean).join(" · "),
         badge: [x.height ? `${x.height} СМ` : "", x.port].filter(Boolean).join(" · ") || "БЕЗ ПАРАМЕТРОВ",
         rel: [x.purge && "Продувка", x.diffuser && "Диффузор"].filter(Boolean).join(" · ") || "Без продувки и диффузора", art: hookahArt(x.height >= 60 ? "tall" : x.height && x.height < 40 ? "mini" : x.material === "Стекло" ? "glass" : "std", x.tone),
-        hay: [x.type, x.material, x.port, x.height].join(" "), open: true
+        hay: [x.type, x.material, x.port, x.height].join(" ")
       }),
       sorts: [{ v: "big", t: "ВЫШЕ", cmp: (a, b) => (b.raw.height || 0) - (a.raw.height || 0) || a.key.localeCompare(b.key, "ru") }]
     },
@@ -163,7 +163,7 @@
         title: x.name || "", type: [x.form, x.material].filter(Boolean).join(" · "),
         badge: [x.capacity ? `${x.capacity} Г` : "", x.mount].filter(Boolean).join(" · ") || "БЕЗ ПАРАМЕТРОВ",
         rel: x.kaloud ? "Под калауд" : "Без посадки под калауд", art: bowlArt(x.form, x.tone),
-        hay: [x.form, x.material, x.mount, x.capacity].join(" "), open: true
+        hay: [x.form, x.material, x.mount, x.capacity].join(" ")
       }),
       sorts: [{ v: "big", t: "ВМЕСТИТЕЛЬНЕЕ", cmp: (a, b) => (b.raw.capacity || 0) - (a.raw.capacity || 0) || a.key.localeCompare(b.key, "ru") }]
     }
@@ -177,52 +177,19 @@
   const ART = { hookahs: (x) => hookahArt(x.height >= 60 ? "tall" : x.height && x.height < 40 ? "mini" : x.material === "Стекло" ? "glass" : "std", x.tone), bowls: (x) => bowlArt(x.form, x.tone) };
   const NAME = { hookahs: (x) => x.model || "", bowls: (x) => x.name || "" };
 
+  window.VHHookah = { photos, specs: SPECS, art: ART, names: NAME, refresh: () => window.dispatchEvent(new Event("vh:kinds")) };
+  if ($("itemRoot")) return;
+
   function styles() {
     if ($("vhkStyles")) return;
     const st = document.createElement("style");
     st.id = "vhkStyles";
     st.textContent = `
-      .vhk-ov{position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-start;justify-content:center;
-        padding:5vh 18px 18px;background:rgba(4,5,7,.72);backdrop-filter:blur(6px);overflow-y:auto;
-        scrollbar-width:thin;scrollbar-color:#fff #000}
-      .vhk-ov::-webkit-scrollbar{width:12px}
-      .vhk-ov::-webkit-scrollbar-track{background:#000}
-      .vhk-ov::-webkit-scrollbar-thumb{background:#fff;border:3px solid #000}
-      :root[data-theme="light"] .vhk-ov{background:rgba(240,242,245,.78);scrollbar-color:#000 #fff}
-      :root[data-theme="light"] .vhk-ov::-webkit-scrollbar-track{background:#fff}
-      :root[data-theme="light"] .vhk-ov::-webkit-scrollbar-thumb{background:#000;border:3px solid #fff}
-      .vhk-box{position:relative;width:min(980px,100%);border:2px solid #fff;background:#000;color:#fff;
-        display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);animation:vhkIn .28s cubic-bezier(.2,.8,.25,1)}
-      :root[data-theme="light"] .vhk-box{border-color:#000;background:#fff;color:#000}
-      @keyframes vhkIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-      .vhk-photo{flex-direction:column;min-width:0;background:#fff;display:flex;align-items:center;justify-content:center;min-height:380px;border-right:2px solid #000}
-      .vhk-nav:not([hidden]){display:flex;align-items:center;gap:16px;padding:0 0 16px;color:#111;font-weight:700}
-      .vhk-nav button{background:#111;color:white;border:0;border-radius:50%;width:44px;height:44px;cursor:pointer;font-size:22px}
       .ha-shots{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
       .ha-shot{display:grid;grid-template-columns:1fr auto;gap:4px;width:152px}
       .ha-shot img{grid-column:span 2;width:100%;height:104px;object-fit:contain;background:white;border-radius:10px}
       .ha-shot button.ha-b{padding:7px;font-size:11px}
       .ha-shot button:disabled{opacity:.65}
-      .vhk-photo img{width:100%;height:100%;max-height:460px;object-fit:contain;padding:24px}
-      .vhk-main{padding:24px}
-      .vhk-brand{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
-      .vhk-title{margin:9px 0 10px;font-size:clamp(26px,4.4vw,44px);font-weight:900;line-height:.92;letter-spacing:-.045em;text-transform:uppercase;overflow-wrap:anywhere}
-      .vhk-price{font-size:26px;font-weight:900;margin-bottom:16px;font-variant-numeric:tabular-nums}
-      .vhk-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:16px}
-      .vhk-spec{padding:10px 12px;border:2px solid currentColor}
-      .vhk-spec span{display:block;font-size:8.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-bottom:5px}
-      .vhk-spec b{font-size:12.5px;overflow-wrap:anywhere}
-      .vhk-desc{font-size:13px;line-height:1.75;opacity:.72;margin:0 0 18px;white-space:pre-wrap}
-      .vhk-acts{display:flex;flex-wrap:wrap;gap:9px}
-      .vhk-b{padding:12px 18px;border:2px solid currentColor;background:transparent;color:inherit;
-        font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:.14s;text-decoration:none;display:inline-block}
-      .vhk-b:hover{filter:invert(1)}
-      .vhk-b.solid{background:currentColor}
-      .vhk-b.solid span{mix-blend-mode:difference;color:#fff}
-      .vhk-x{position:absolute;top:12px;right:12px;z-index:3;width:42px;height:42px;border:2px solid #000;background:#fff;color:#000;font-size:17px;font-weight:900;cursor:pointer;transition:.14s}
-      .vhk-x:hover{background:#000;color:#fff}
-      @media (max-width:860px){.vhk-box{grid-template-columns:1fr}.vhk-photo{min-height:260px;border-right:0;border-bottom:2px solid #000}}
-
       .ha-panel{border:1px solid var(--border,#2b3037);border-radius:var(--radius-lg,20px);background:var(--card,#121418);padding:18px;margin-bottom:18px}
       .ha-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
       .ha-h{margin:0;font-size:17px;font-weight:900}
@@ -264,101 +231,6 @@
     clearTimeout(tT);
     tT = setTimeout(() => n.classList.remove("show"), action ? 7000 : 2400);
   }
-
-  let ov = null, lastFocus = null;
-  function closeOv() {
-    if (!ov) return;
-    ov.remove(); ov = null;
-    document.body.style.overflow = "";
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  function openOv(kind, id) {
-    const db2 = read() || {};
-    const x = (db2[kind] || []).find((y) => y.id === id);
-    if (!x) return;
-    closeOv();
-    lastFocus = document.activeElement;
-    ov = document.createElement("div");
-    ov.className = "vhk-ov";
-    ov.setAttribute("role", "dialog");
-    ov.setAttribute("aria-modal", "true");
-    const list = photos(x);
-    ov.innerHTML = `
-      <div class="vhk-box">
-        <button class="vhk-x" type="button" aria-label="Закрыть">✕</button>
-        <div class="vhk-photo">
-          <img data-pf-skip="1" alt="${esc(NAME[kind](x))}">
-          <div class="vhk-nav" hidden>
-            <button type="button" aria-label="Предыдущее фото">←</button>
-            <span aria-live="polite"></span>
-            <button type="button" aria-label="Следующее фото">→</button>
-          </div>
-        </div>
-        <div class="vhk-main">
-          <div class="vhk-brand">${esc(x.brand)}${x.popular ? " · ХИТ ПРОДАЖ" : ""}</div>
-          <h2 class="vhk-title">${esc(NAME[kind](x))}</h2>
-          <div class="vhk-price">${money(x.price)}</div>
-          <div class="vhk-specs">${SPECS[kind](x).map(([a, v]) => `<div class="vhk-spec"><span>${esc(a)}</span><b>${esc(v === undefined || v === "" ? "—" : v)}</b></div>`).join("")}</div>
-          <p class="vhk-desc">${esc(x.description || "Описание не заполнено.")}</p>
-          <div class="vhk-acts">
-            <button class="vhk-b solid" type="button" data-a="copy"><span>КОПИРОВАТЬ</span></button>
-            <a class="vhk-b" href="admin.html#${kind}=${encodeURIComponent(x.id)}">РЕДАКТИРОВАТЬ</a>
-            <button class="vhk-b" type="button" data-a="close">ЗАКРЫТЬ</button>
-          </div>
-        </div>
-      </div>`;
-    const stage = ov.querySelector(".vhk-photo");
-    const img = stage.querySelector("img");
-    const fallback = ART[kind](x);
-    function showPhoto(path) {
-      const urls = path ? (window.VHPhotoFix?.candidates(imgUrl(path)) || [imgUrl(path)]) : [];
-      let next = 0;
-      function loadNext() {
-        if (next === urls.length) img.onerror = null;
-        img.src = urls[next++] || fallback;
-      }
-      img.onerror = loadNext;
-      loadNext();
-    }
-    if (list.length < 2) showPhoto(list[0]);
-    if (list.length > 1) {
-      let index = 0, start;
-      const nav = stage.querySelector(".vhk-nav");
-      nav.hidden = false;
-      function move(delta) {
-        index = (index + delta + list.length) % list.length;
-        showPhoto(list[index]);
-        nav.querySelector("span").textContent = (index + 1) + " / " + list.length;
-      }
-      move(0);
-      nav.firstElementChild.onclick = () => move(-1);
-      nav.lastElementChild.onclick = () => move(1);
-      ov.addEventListener("keydown", e => {
-        if (e.key === "ArrowRight") move(1);
-        if (e.key === "ArrowLeft") move(-1);
-      });
-      stage.addEventListener("touchstart", e => { start = e.touches[0]; }, { passive: true });
-      stage.addEventListener("touchend", e => {
-        const end = e.changedTouches[0];
-        if (!start) return;
-        const dx = end.clientX - start.clientX;
-        if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY))) move(dx < 0 ? 1 : -1);
-        start = null;
-      });
-    }
-    document.body.appendChild(ov);
-    document.body.style.overflow = "hidden";
-    ov.addEventListener("click", (e) => {
-      if (e.target === ov || e.target.closest(".vhk-x") || e.target.closest('[data-a="close"]')) return closeOv();
-      if (e.target.closest('[data-a="copy"]')) {
-        const text = `${x.brand} ${NAME[kind](x)} — ${money(x.price)} — ${SPECS[kind](x).map(([a, v]) => `${a}: ${v}`).join(", ")}`;
-        navigator.clipboard?.writeText(text).then(() => toast("Скопировано"), () => toast("Не удалось скопировать"));
-      }
-    });
-    ov.querySelector(".vhk-x").focus();
-  }
-  window.addEventListener("vh:open", (e) => { const d = e.detail || {}; if (SPECS[d.kind]) openOv(d.kind, d.id); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ov) { e.stopPropagation(); closeOv(); } }, true);
 
   const FIELDS = {
     hookahs: [
@@ -602,5 +474,4 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
   else boot();
 
-  window.VHHookah = { open: openOv, close: closeOv, refresh: () => window.dispatchEvent(new Event("vh:kinds")) };
 })();

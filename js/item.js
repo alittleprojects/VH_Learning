@@ -97,8 +97,11 @@
   let kind = params.get("type");
   const id = params.get("id");
 
+  const extra = kind === "bowls" || kind === "hookahs";
+  const hk = window.VHHookah;
   let item = null;
-  if (kind === "device") item = deviceById(id);
+  if (extra) item = (db[kind] || []).find(x => x.id === id);
+  else if (kind === "device") item = deviceById(id);
   else if (kind === "coil") item = coilById(id);
   else {
     item = deviceById(id) || coilById(id);
@@ -157,24 +160,27 @@
     if (!item || !kind) return renderNotFound();
 
     const isDevice = kind === "device";
-    const title = isDevice ? item.model : `${item.name} ${fmtRes(item.resistance)}`.trim();
+    const title = extra ? hk.names[kind](item) : isDevice ? item.model : `${item.name} ${fmtRes(item.resistance)}`.trim();
     const fullTitle = `${item.brand} ${title}`.trim();
-    const related = isDevice
+    const related = extra ? [] : isDevice
       ? sortCoils(compatibleCoils(item))
       : sortDevices(compatibleDevices(item));
     const relatedKind = isDevice ? "coil" : "device";
-    const imageSrc = item.image ? toFullUrl(item.image) : "";
+    const images = extra ? hk.photos(item).map(toFullUrl) : [];
+    const imageSrc = extra ? images[0] || hk.art[kind](item) : toFullUrl(item.image);
+    const category = kind === "bowls" ? "Чаши" : kind === "hookahs" ? "Кальяны" : isDevice ? "Устройства" : "Испарители / картриджи";
+    const catalogUrl = extra ? "index.html#k=" + kind : "index.html";
 
     document.title = `${fullTitle} — V&H`;
 
     if (crumbs) {
       crumbs.innerHTML = `
-        <a href="index.html">Каталог</a><span>/</span>
-        <span>${isDevice ? "Устройства" : "Испарители / картриджи"}</span><span>/</span>
+        <a href="${catalogUrl}">Каталог</a><span>/</span>
+        <span>${category}</span><span>/</span>
         <b>${esc(fullTitle)}</b>`;
     }
 
-    const specs = isDevice ? [
+    const specs = extra ? hk.specs[kind](item) : isDevice ? [
       ["Бренд", item.brand],
       ["Тип", item.type || "POD"],
       ["Совместимо", `${related.length} картриджей`],
@@ -189,10 +195,11 @@
     root.innerHTML = `
       <section class="item-hero">
         <div class="stage reveal">
-          ${isDevice && item.popular ? `<span class="stage-badge">ХИТ продаж</span>` : ""}
+          ${(extra || isDevice) && item.popular ? `<span class="stage-badge">ХИТ продаж</span>` : ""}
           ${imageSrc
-            ? `<img id="stageImg" src="${esc(imageSrc)}" alt="${esc(fullTitle)}" fetchpriority="high" />`
+            ? `<img id="stageImg" ${extra ? 'data-pf-skip="1"' : ""} src="${esc(imageSrc)}" alt="${esc(fullTitle)}" fetchpriority="high" />`
             : `<div class="stage-empty"><b>${esc(title)}</b><span>Фото не добавлено</span></div>`}
+          ${images.length > 1 ? `<div class="photo-nav"><button id="prevPhoto" aria-label="Предыдущее фото">←</button><span id="photoCount" aria-live="polite"></span><button id="nextPhoto" aria-label="Следующее фото">→</button></div>` : ""}
           ${imageSrc ? `<button id="zoomBtn" class="zoom-hint" type="button">🔍 Увеличить</button>` : ""}
         </div>
 
@@ -200,7 +207,7 @@
           <div class="eyebrow">${esc(item.brand)}</div>
           <h1 class="item-title">${esc(title)}</h1>
           <div class="tag-row">
-            <span class="tag">${esc(isDevice ? (item.type || "POD") : (item.type || "картридж"))}</span>
+            <span class="tag">${esc(extra ? item.form || item.type || category : isDevice ? (item.type || "POD") : (item.type || "картридж"))}</span>
             ${!isDevice && item.resistance ? `<span class="tag">${esc(fmtRes(item.resistance))}</span>` : ""}
             <span class="tag tag-id">ID: ${esc(item.id)}</span>
           </div>
@@ -214,12 +221,12 @@
           <div class="action-row">
             <button id="copyLink" class="primary-btn" type="button">🔗 Скопировать ссылку</button>
             <a class="ghost-btn" href="admin.html#${kind}=${encodeURIComponent(item.id)}">✏️ Редактировать</a>
-            <a class="ghost-btn" href="index.html">← Каталог</a>
+            <a class="ghost-btn" href="${catalogUrl}">← Каталог</a>
           </div>
         </aside>
       </section>
 
-      <section class="compat-block reveal d2">
+      ${extra ? "" : `<section class="compat-block reveal d2">
         <div class="section-head">
           <h2>${isDevice ? "Совместимые картриджи и испарители" : "Подходит к устройствам"}</h2>
           <span class="count-pill">${related.length}</span>
@@ -227,22 +234,52 @@
         ${related.length
           ? `<div class="compat-grid">${related.map((r) => miniCard(relatedKind, r)).join("")}</div>`
           : `<div class="empty-panel">Совместимость не заполнена. Добавь её в админке.</div>`}
-      </section>
+      </section>`}
 
       ${pagerHTML(kind, item)}
       ${brandStripHTML(kind, item)}
     `;
 
     $("copyLink")?.addEventListener("click", () => copyText(location.href));
-    $("stageImg")?.addEventListener("click", () => openLightbox(imageSrc));
-    $("zoomBtn")?.addEventListener("click", () => openLightbox(imageSrc));
+    const img = $("stageImg");
+    const zoom = () => { if (img) openLightbox(img.src); };
+    img?.addEventListener("click", zoom);
+    $("zoomBtn")?.addEventListener("click", zoom);
+    if (extra && images.length) {
+      let index = 0, start;
+      function show(delta) {
+        index = (index + delta + images.length) % images.length;
+        const urls = window.VHPhotoFix?.candidates(images[index]) || [images[index]];
+        let i = 0;
+        img.onerror = () => {
+          if (i < urls.length) img.src = urls[i++];
+          else {
+            img.onerror = null;
+            img.src = hk.art[kind](item);
+          }
+        };
+        img.src = urls[i++];
+        if ($("photoCount")) $("photoCount").textContent = (index + 1) + " / " + images.length;
+      }
+      show(0);
+      if (images.length < 2) return;
+      $("prevPhoto").onclick = () => show(-1);
+      $("nextPhoto").onclick = () => show(1);
+      img.addEventListener("touchstart", e => { start = e.touches[0]; }, { passive: true });
+      img.addEventListener("touchend", e => {
+        if (!start) return;
+        const end = e.changedTouches[0], dx = end.clientX - start.clientX;
+        if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY))) show(dx < 0 ? 1 : -1);
+        start = null;
+      });
+    }
   }
 
   function miniCard(k, obj) {
     const isDev = k === "device";
-    const title = isDev ? obj.model : `${obj.name} ${fmtRes(obj.resistance)}`.trim();
-    const sub = isDev ? (obj.type || "POD") : `${obj.type || "картридж"} · ${fmtRes(obj.resistance) || "—"}`;
-    const src = obj.image ? toFullUrl(obj.image) : "";
+    const title = extra ? hk.names[k](obj) : isDev ? obj.model : `${obj.name} ${fmtRes(obj.resistance)}`.trim();
+    const sub = extra ? [obj.form || obj.type, obj.material].filter(Boolean).join(" · ") : isDev ? (obj.type || "POD") : `${obj.type || "картридж"} · ${fmtRes(obj.resistance) || "—"}`;
+    const src = extra ? toFullUrl(hk.photos(obj)[0]) || hk.art[k](obj) : obj.image ? toFullUrl(obj.image) : "";
     return `
       <a class="mini-card" href="${itemUrl(k, obj.id)}">
         <div class="mini-photo ${src ? "has" : ""}">
@@ -260,6 +297,7 @@
   }
 
   function sortedList(k) {
+    if (extra) return [...db[k]].sort((a,b) => (a.brand + hk.names[k](a)).localeCompare(b.brand + hk.names[k](b), "ru"));
     return k === "device" ? sortDevices(db.devices) : sortCoils(db.coils);
   }
 
@@ -270,7 +308,7 @@
     if (i === -1) return "";
     const prev = list[(i - 1 + list.length) % list.length];
     const next = list[(i + 1) % list.length];
-    const name = (o) => k === "device" ? deviceLabel(o) : coilLabel(o);
+    const name = (o) => extra ? o.brand + " " + hk.names[k](o) : k === "device" ? deviceLabel(o) : coilLabel(o);
     return `
       <nav class="pager reveal d3" aria-label="Другие товары">
         <a class="pager-link prev" href="${itemUrl(k, prev.id)}">
@@ -285,7 +323,7 @@
   }
 
   function brandStripHTML(k, current) {
-    const source = k === "device" ? sortDevices(db.devices) : sortCoils(db.coils);
+    const source = sortedList(k);
     const list = source
       .filter((x) => x.brand === current.brand && x.id !== current.id)
       .slice(0, 8);
@@ -318,6 +356,11 @@
       return;
     }
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if ($("photoCount")) {
+      if (e.key === "ArrowLeft") $("prevPhoto").click();
+      if (e.key === "ArrowRight") $("nextPhoto").click();
+      return;
+    }
     if (e.key === "ArrowLeft") document.querySelector(".pager-link.prev")?.click();
     if (e.key === "ArrowRight") document.querySelector(".pager-link.next")?.click();
   });
