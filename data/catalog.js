@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-13T18:51:42.905Z",
+    "updatedAt": "2026-12-13T19:23:17.141Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -3173,5 +3173,25 @@ window.CATALOG_DATA = {
       "description": "Портативный кальян Kolba Flow. Шахта — стекло, посадка чаши — уплотнитель. Высота 32 см. Диффузор в комплекте — тяга заметно тише."
     }
   ],
-  "bowls": []
+  "bowls": [
+    {
+      "id": "bl-1797189768896-djztb",
+      "brand": "St",
+      "name": "Новая 1",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/st-new1.webp",
+        "images/bowls/st-new1(1).webp"
+      ],
+      "image": "images/bowls/st-new1.webp"
+    }
+  ]
 };
