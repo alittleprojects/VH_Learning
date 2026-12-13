@@ -90,20 +90,41 @@
     } catch {}
     return { sha: j.sha, db: d };
   }
-  async function apiPut(d, sha, message) {
-    const body = { message, content: b64(serialize(d)), branch: cfg.branch };
+  async function putContent(url, content, sha, message) {
+    const body = { message, content, branch: cfg.branch };
     if (sha) body.sha = sha;
-    const r = await timed(apiUrl(), {
+    const r = await timed(url, {
       method: "PUT",
       headers: { Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
       body: JSON.stringify(body)
-    }, 15000);
+    }, 60000);
     if (r.status === 401) throw new Error("Токен недействителен");
     if (r.status === 403) throw new Error("У токена нет права Contents: Read and write");
     if (r.status === 404) throw new Error("Репозиторий или ветка не найдены");
     if (r.status === 409) throw new Error("Конфликт версий");
     if (!r.ok) throw new Error(`Запись отклонена (${r.status})`);
     return r.json();
+  }
+
+  function apiPut(d, sha, message) {
+    return putContent(apiUrl(), b64(serialize(d)), sha, message);
+  }
+
+  async function uploadPhoto(kind, file) {
+    if (!canWrite()) throw new Error("Для загрузки файлов подключите GitHub в настройках синхронизации или добавьте ссылки.");
+    const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+    if (!["bowls", "hookahs"].includes(kind) || !ext || !file.size || file.size > 10 * 1024 * 1024)
+      throw new Error("Выберите JPG, PNG или WebP до 10 МБ.");
+    const content = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = () => reject(new Error("Не удалось прочитать файл"));
+      reader.readAsDataURL(file);
+    });
+    const path = `images/${kind}/${crypto.randomUUID()}.${ext}`;
+    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+    await putContent(url, content, null, "Фото каталога: " + path);
+    return path;
   }
 
   async function push(force) {
@@ -411,7 +432,8 @@
     return [main, ...extra];
   }
 
-  window.VHCloud = { push: () => push(true), pull: () => pull(false), get status() { return status; } };
+  window.addEventListener("vh:kinds", queuePush);
+  window.VHCloud = { uploadPhoto, push: () => push(true), pull: () => pull(false), get status() { return status; } };
 
   /* ---------- НЕБЛОКИРУЮЩИЙ СТАРТ ---------- */
   (async () => {

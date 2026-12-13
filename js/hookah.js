@@ -19,6 +19,11 @@
   }
   const cntU = (n, w) => `${Number(n) || 0} ${w[fi(n)]}`.toUpperCase();
 
+  function photos(item) {
+    return [...new Set([item?.image, ...(Array.isArray(item?.images) ? item.images : [])]
+      .filter(x => typeof x === "string" && x.trim()))];
+  }
+
   function imgUrl(src) {
     if (!src) return "";
     if (/^(https?:|data:|blob:)/i.test(src)) return src;
@@ -68,7 +73,7 @@
     try { const r = localStorage.getItem(DB_KEY); if (r) return JSON.parse(r); } catch {}
     try { return JSON.parse(JSON.stringify(window.CATALOG_DATA || null)); } catch { return null; }
   }
-  function write(d) { try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch {} }
+  function write(d) { try { localStorage.setItem(DB_KEY, JSON.stringify(d)); return true; } catch { return false; } }
 
   const SEED_H = [
     ["Darkside", "Core", "Классический", "Нержавеющая сталь", "Уплотнитель", 62, 12900, 1, 1, 1, "#2b3038"],
@@ -190,7 +195,14 @@
         display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);animation:vhkIn .28s cubic-bezier(.2,.8,.25,1)}
       :root[data-theme="light"] .vhk-box{border-color:#000;background:#fff;color:#000}
       @keyframes vhkIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-      .vhk-photo{background:#fff;display:flex;align-items:center;justify-content:center;min-height:380px;border-right:2px solid #000}
+      .vhk-photo{flex-direction:column;min-width:0;background:#fff;display:flex;align-items:center;justify-content:center;min-height:380px;border-right:2px solid #000}
+      .vhk-nav:not([hidden]){display:flex;align-items:center;gap:16px;padding:0 0 16px;color:#111;font-weight:700}
+      .vhk-nav button{background:#111;color:white;border:0;border-radius:50%;width:44px;height:44px;cursor:pointer;font-size:22px}
+      .ha-shots{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+      .ha-shot{display:grid;grid-template-columns:1fr auto;gap:4px;width:152px}
+      .ha-shot img{grid-column:span 2;width:100%;height:104px;object-fit:contain;background:white;border-radius:10px}
+      .ha-shot button.ha-b{padding:7px;font-size:11px}
+      .ha-shot button:disabled{opacity:.65}
       .vhk-photo img{width:100%;height:100%;max-height:460px;object-fit:contain;padding:24px}
       .vhk-main{padding:24px}
       .vhk-brand{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
@@ -224,10 +236,6 @@
       .ha-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
       .ha-ck{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted,#8b929b);cursor:pointer}
       .ha-ck input{width:15px;height:15px;accent-color:var(--accent,#fff)}
-      .ha-prev{display:flex;gap:11px;align-items:center;margin-bottom:12px}
-      .ha-prev div{width:74px;height:74px;border-radius:10px;background:#fff;border:1px solid var(--border,#2b3037);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
-      .ha-prev img{width:100%;height:100%;object-fit:contain;padding:5px}
-      .ha-prev p{margin:0;font-size:11.5px;line-height:1.6;color:var(--muted2,#6a717a)}
       .ha-acts{display:flex;flex-wrap:wrap;gap:9px}
       .ha-b{padding:11px 16px;border-radius:11px;border:1px solid var(--border-strong,#454c55);background:var(--card2,#191c21);color:var(--text,#f4f6f8);font:800 12.5px/1 inherit;cursor:pointer;transition:.16s}
       .ha-b:hover{border-color:var(--accent,#fff);transform:translateY(-1px)}
@@ -274,11 +282,18 @@
     ov.className = "vhk-ov";
     ov.setAttribute("role", "dialog");
     ov.setAttribute("aria-modal", "true");
-    const src = x.image ? imgUrl(x.image) : ART[kind](x);
+    const list = photos(x);
     ov.innerHTML = `
       <div class="vhk-box">
         <button class="vhk-x" type="button" aria-label="Закрыть">✕</button>
-        <div class="vhk-photo"><img src="${esc(src)}" alt="${esc(NAME[kind](x))}" onerror="this.onerror=null;this.src='${ART[kind](x)}'"></div>
+        <div class="vhk-photo">
+          <img data-pf-skip="1" alt="${esc(NAME[kind](x))}">
+          <div class="vhk-nav" hidden>
+            <button type="button" aria-label="Предыдущее фото">←</button>
+            <span aria-live="polite"></span>
+            <button type="button" aria-label="Следующее фото">→</button>
+          </div>
+        </div>
         <div class="vhk-main">
           <div class="vhk-brand">${esc(x.brand)}${x.popular ? " · ХИТ ПРОДАЖ" : ""}</div>
           <h2 class="vhk-title">${esc(NAME[kind](x))}</h2>
@@ -292,6 +307,45 @@
           </div>
         </div>
       </div>`;
+    const stage = ov.querySelector(".vhk-photo");
+    const img = stage.querySelector("img");
+    const fallback = ART[kind](x);
+    function showPhoto(path) {
+      const urls = path ? (window.VHPhotoFix?.candidates(imgUrl(path)) || [imgUrl(path)]) : [];
+      let next = 0;
+      function loadNext() {
+        if (next === urls.length) img.onerror = null;
+        img.src = urls[next++] || fallback;
+      }
+      img.onerror = loadNext;
+      loadNext();
+    }
+    if (list.length < 2) showPhoto(list[0]);
+    if (list.length > 1) {
+      let index = 0, start;
+      const nav = stage.querySelector(".vhk-nav");
+      nav.hidden = false;
+      function move(delta) {
+        index = (index + delta + list.length) % list.length;
+        showPhoto(list[index]);
+        nav.querySelector("span").textContent = (index + 1) + " / " + list.length;
+      }
+      move(0);
+      nav.firstElementChild.onclick = () => move(-1);
+      nav.lastElementChild.onclick = () => move(1);
+      ov.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") move(1);
+        if (e.key === "ArrowLeft") move(-1);
+      });
+      stage.addEventListener("touchstart", e => { start = e.touches[0]; }, { passive: true });
+      stage.addEventListener("touchend", e => {
+        const end = e.changedTouches[0];
+        if (!start) return;
+        const dx = end.clientX - start.clientX;
+        if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY))) move(dx < 0 ? 1 : -1);
+        start = null;
+      });
+    }
     document.body.appendChild(ov);
     document.body.style.overflow = "hidden";
     ov.addEventListener("click", (e) => {
@@ -314,8 +368,7 @@
       { f: "material", t: "Материал шахты", type: "select", opts: ["Нержавеющая сталь", "Алюминий", "Латунь", "Стекло", "Дерево"] },
       { f: "port", t: "Крепление чаши", type: "select", opts: ["Уплотнитель", "Шлиф", "Магнит", "Резьба"] },
       { f: "height", t: "Высота, см", type: "number", ph: "62" },
-      { f: "price", t: "Цена, ₽", type: "number", ph: "12900" },
-      { f: "image", t: "Фото · путь или ссылка", type: "text", ph: "images/hookahs/darkside-core.jpg" }
+      { f: "price", t: "Цена, ₽", type: "number", ph: "12900" }
     ],
     bowls: [
       { f: "brand", t: "Бренд", type: "text", ph: "Upgrade Form" },
@@ -324,8 +377,7 @@
       { f: "form", t: "Форма", type: "select", opts: ["Классическая", "Турка", "Фуннель", "Прямоток", "Плоская"] },
       { f: "mount", t: "Крепление", type: "select", opts: ["Уплотнитель", "Шлиф", "Магнит", "Резьба"] },
       { f: "capacity", t: "Вместимость, г", type: "number", ph: "20" },
-      { f: "price", t: "Цена, ₽", type: "number", ph: "1900" },
-      { f: "image", t: "Фото · путь или ссылка", type: "text", ph: "images/bowls/uf-classic.jpg" }
+      { f: "price", t: "Цена, ₽", type: "number", ph: "1900" }
     ]
   };
   const FLAGS = { hookahs: [["popular", "Хит продаж"], ["purge", "Продувка"], ["diffuser", "Диффузор"]], bowls: [["popular", "Хит продаж"], ["kaloud", "Под калауд"]] };
@@ -350,7 +402,14 @@
           : `<input id="${p}_${f.f}" type="${f.type}" placeholder="${esc(f.ph || "")}" ${f.type === "number" ? 'min="0" step="1"' : ""}>`}</div>`).join("")}
       </div>
       <div class="ha-row">${FLAGS[k].map(([f, t]) => `<label class="ha-ck"><input type="checkbox" id="${p}_${f}"><span>${esc(t)}</span></label>`).join("")}</div>
-      <div class="ha-prev"><div id="${p}_prev"></div><p>Если путь к фото пустой, каталог рисует векторный силуэт по типу позиции — карточка никогда не остаётся пустой.</p></div>
+      <div class="ha-f"><label for="${p}_files">Фотографии · JPG, PNG, WebP до 10 МБ каждая</label>
+        <input id="${p}_files" type="file" multiple accept="image/jpeg,image/png,image/webp">
+        <p class="ha-sub">Первое фото — обложка. При сохранении файлы загружаются в GitHub. Удаление из карточки оставляет файл в репозитории.</p>
+        <label for="${p}_image">Пути или ссылки · по одному в строке</label>
+        <textarea id="${p}_image" placeholder="images/${k}/photo.png"></textarea>
+        <button type="button" class="ha-b" id="${p}_add">Добавить ссылки</button>
+        <p id="${p}_status" role="status"></p><div class="ha-shots" id="${p}_shots"></div>
+      </div>
       <div class="ha-f" style="margin-bottom:12px"><label for="${p}_desc">Описание</label><textarea id="${p}_desc" placeholder="Что важно знать продавцу: тяга, посадка, уход"></textarea></div>
       <div class="ha-acts">
         <button class="ha-b primary" id="${p}_save" type="button">Сохранить</button>
@@ -371,6 +430,31 @@
       g("_sel").value = A[k].editing || "";
       g("_count").textContent = cntU(items.length, k === "hookahs" ? WH : WB);
     }
+    let shots = [];
+    const status = g("_status");
+    function addLinks() {
+      const paths = g("_image").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      for (const path of paths) {
+        if (!shots.some(s => s.path === path)) shots.push({ path });
+      }
+      g("_image").value = "";
+      preview();
+    }
+    g("_add").onclick = addLinks;
+    g("_files").onchange = e => {
+      addLinks();
+      const files = Array.from(e.target.files);
+      e.target.value = "";
+      status.textContent = "";
+      for (const file of files) {
+        if (!["image/jpeg","image/png","image/webp"].includes(file.type) || !file.size || file.size > 10485760) {
+          status.textContent += file.name + " пропущен. Нужен JPG, PNG или WebP до 10 МБ. ";
+          continue;
+        }
+        shots.push({ file, url: URL.createObjectURL(file) });
+      }
+      preview();
+    };
     function readForm() {
       const o = { id: A[k].editing || uid(k === "hookahs" ? "hk" : "bl") };
       FIELDS[k].forEach((f) => {
@@ -387,14 +471,38 @@
     function fillForm(x) {
       FIELDS[k].forEach((f) => { g("_" + f.f).value = x ? (x[f.f] ?? (f.type === "number" ? 0 : f.opts ? f.opts[0] : "")) : (f.opts ? f.opts[0] : ""); });
       FLAGS[k].forEach(([f]) => { g("_" + f).checked = x ? !!x[f] : false; });
+      for (const shot of shots) if (shot.url) URL.revokeObjectURL(shot.url);
+      shots = photos(x).map(path => ({ path }));
+      g("_image").value = status.textContent = "";
       g("_desc").value = x ? (x.description || "") : "";
       preview();
     }
     function preview() {
-      const tmp = readForm();
-      const path = g("_image").value.trim();
-      const src = path ? imgUrl(path) : ART[k](tmp);
-      g("_prev").innerHTML = `<img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='${ART[k](tmp)}'">`;
+      const strip = g("_shots");
+      strip.replaceChildren();
+      shots.forEach((shot, i) => {
+        const card = document.createElement("div");
+        card.className = "ha-shot";
+        const img = new Image();
+        img.src = shot.url || imgUrl(shot.path);
+        img.alt = "Фото " + (i + 1);
+        img.title = shot.file?.name || shot.path;
+        const cover = document.createElement("button"), remove = document.createElement("button");
+        cover.type = remove.type = "button";
+        cover.className = remove.className = "ha-b";
+        cover.textContent = i ? "На обложку" : "Обложка";
+        cover.disabled = !i;
+        cover.onclick = () => { shots.unshift(...shots.splice(i, 1)); preview(); };
+        remove.textContent = "✕";
+        remove.setAttribute("aria-label", "Убрать фото " + (i + 1));
+        remove.onclick = () => {
+          if (shot.url) URL.revokeObjectURL(shot.url);
+          shots.splice(i, 1);
+          preview();
+        };
+        card.append(img, cover, remove);
+        strip.append(card);
+      });
     }
     function persist(item, silent) {
       const db2 = ensure();
@@ -403,7 +511,7 @@
       if (i >= 0) arr[i] = Object.assign({}, arr[i], item); else arr.push(item);
       db2.meta = db2.meta || {};
       db2.meta.updatedAt = new Date().toISOString();
-      write(db2);
+      if (!write(db2)) throw new Error("Проверьте свободное место в браузере.");
       A[k].editing = item.id;
       fillSelect();
       window.dispatchEvent(new Event("vh:kinds"));
@@ -415,20 +523,35 @@
       const db2 = read() || {};
       fillForm(A[k].editing ? (db2[k] || []).find((x) => x.id === A[k].editing) : null);
     });
-    g("_image").addEventListener("input", preview);
-    ["_type", "_material", "_form", "_height", "_capacity", "_port", "_mount"].forEach((s) => { const el = g(s); if (el) el.addEventListener("change", preview); });
-    g("_save").addEventListener("click", () => {
+    async function save(copy) {
       const o = readForm(), nf = k === "hookahs" ? "model" : "name";
       if (!o.brand || !o[nf]) return toast("Заполните бренд и название");
-      persist(o);
-    });
+      if (copy) {
+        o.id = uid(k === "hookahs" ? "hk" : "bl");
+        o[nf] += " копия";
+      }
+      addLinks();
+      const pending = shots.filter(s => s.file && !s.path);
+      panel.inert = true;
+      status.textContent = "";
+      try {
+        for (const [i, shot] of pending.entries()) {
+          status.textContent = "Загрузка фото " + (i + 1) + " из " + pending.length;
+          shot.path = await window.VHCloud.uploadPhoto(k, shot.file);
+        }
+        o.images = shots.map(s => s.path);
+        o.image = o.images[0] || "";
+        persist(o);
+        status.textContent = "";
+      } catch (err) {
+        status.textContent = "Позиция не сохранена. " + err.message;
+      } finally {
+        panel.inert = false;
+      }
+    }
+    g("_save").onclick = () => save(false);
+    g("_dup").onclick = () => save(true);
     g("_new").addEventListener("click", () => { A[k].editing = null; g("_sel").value = ""; fillForm(null); toast("Форма очищена"); });
-    g("_dup").addEventListener("click", () => {
-      const o = readForm(), nf = k === "hookahs" ? "model" : "name";
-      o.id = uid(k === "hookahs" ? "hk" : "bl");
-      o[nf] = (o[nf] || "Позиция") + " копия";
-      persist(o);
-    });
     g("_del").addEventListener("click", () => {
       if (!A[k].editing) return toast("Выберите позицию");
       const db2 = ensure();
