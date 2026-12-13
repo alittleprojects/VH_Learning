@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-13T17:28:13.927Z",
+    "updatedAt": "2026-12-13T17:53:21.050Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -842,7 +842,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/levin-0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -854,7 +854,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/levin-0.8.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -866,7 +866,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/Smoant/levin-1.0.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
