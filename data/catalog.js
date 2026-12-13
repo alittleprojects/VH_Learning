@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-13T17:53:21.050Z",
+    "updatedAt": "2026-12-13T18:05:35.437Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -240,9 +240,9 @@ window.CATALOG_DATA = {
       "name": "Pasito Coil",
       "resistance": "0.6Ω",
       "type": "испаритель",
-      "price": 390,
-      "image": "",
-      "description": "Для Pasito II / Pasito Mini.",
+      "price": 0,
+      "description": "",
+      "image": "images/coils/Smoant/pasito_0.6.webp",
       "part": "coil",
       "partSrc": "auto"
     },
@@ -1250,7 +1250,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/LostVape/e_0.3.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -1262,7 +1262,7 @@ window.CATALOG_DATA = {
       "type": "картридж",
       "price": 0,
       "description": "",
-      "image": "",
+      "image": "images/coils/LostVape/e_0.6.webp",
       "part": "cartridge",
       "partSrc": "auto"
     },
@@ -2419,7 +2419,9 @@ window.CATALOG_DATA = {
       "description": "",
       "popular": false,
       "image": "images/devices/Smoant/pasito-converted.webp",
-      "coils": [],
+      "coils": [
+        "smoant-pasito-06"
+      ],
       "support": "coil",
       "supportSrc": "user"
     },
