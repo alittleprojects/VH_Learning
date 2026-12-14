@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-13T19:41:14.526Z",
+    "updatedAt": "2026-12-14T19:41:03.171Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -3171,6 +3171,26 @@ window.CATALOG_DATA = {
       "tone": "#dfe4ea",
       "image": "",
       "description": "Портативный кальян Kolba Flow. Шахта — стекло, посадка чаши — уплотнитель. Высота 32 см. Диффузор в комплекте — тяга заметно тише."
+    },
+    {
+      "id": "hk-1797276957150-di4z4",
+      "brand": "Noname",
+      "model": "Силиконовая",
+      "type": "Классический",
+      "material": "Нержавеющая сталь",
+      "port": "Уплотнитель",
+      "height": 0,
+      "price": 0,
+      "popular": false,
+      "purge": false,
+      "diffuser": false,
+      "description": "",
+      "tone": "#2b3038",
+      "images": [
+        "images/bowls/silk(1).webp",
+        "images/bowls/silk.webp"
+      ],
+      "image": "images/bowls/silk(1).webp"
     }
   ],
   "bowls": [
@@ -3192,6 +3212,196 @@ window.CATALOG_DATA = {
         "images/bowls/st-new1(1).webp"
       ],
       "image": "images/bowls/st-new1.webp"
+    },
+    {
+      "id": "bl-1797276773863-yercc",
+      "brand": "Classic",
+      "name": "Solaris",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/solaris.webp",
+        "images/bowls/solaris(1).webp"
+      ],
+      "image": "images/bowls/solaris.webp"
+    },
+    {
+      "id": "bl-1797276831114-49qtr",
+      "brand": "BigMaks",
+      "name": "Edge",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/edge(1).webp",
+        "images/bowls/edge.webp"
+      ],
+      "image": "images/bowls/edge(1).webp"
+    },
+    {
+      "id": "bl-1797276900067-auibb",
+      "brand": "BigMaks",
+      "name": "King",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/king.webp",
+        "images/bowls/king(1).webp"
+      ],
+      "image": "images/bowls/king.webp"
+    },
+    {
+      "id": "bl-1797277000796-dqmfd",
+      "brand": "Noname",
+      "name": "Силиконовая",
+      "material": "Силикон",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/silk(1).webp",
+        "images/bowls/silk.webp"
+      ],
+      "image": "images/bowls/silk(1).webp"
+    },
+    {
+      "id": "bl-1797277046053-ynffs",
+      "brand": "BigMaks",
+      "name": "Atom",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/atom(1).webp",
+        "images/bowls/atom.webp"
+      ],
+      "image": "images/bowls/atom(1).webp"
+    },
+    {
+      "id": "bl-1797277083720-outw6",
+      "brand": "BigMaks",
+      "name": "Alfa",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/alfa.webp",
+        "images/bowls/alfa(1).webp"
+      ],
+      "image": "images/bowls/alfa.webp"
+    },
+    {
+      "id": "bl-1797277128097-yetdw",
+      "brand": "St",
+      "name": "Новая 2",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/st-new2.webp",
+        "images/bowls/st-new2(1).webp"
+      ],
+      "image": "images/bowls/st-new2.webp"
+    },
+    {
+      "id": "bl-1797277161329-3v78s",
+      "brand": "St",
+      "name": "Новая 3",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/st-new3.webp",
+        "images/bowls/st-new3(1).webp"
+      ],
+      "image": "images/bowls/st-new3.webp"
+    },
+    {
+      "id": "bl-1797277223955-hn2x8",
+      "brand": "St",
+      "name": "Глазурь внутри",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/st_glaz_in.webp",
+        "images/bowls/st_glaz_in(1).webp"
+      ],
+      "image": "images/bowls/st_glaz_in.webp"
+    },
+    {
+      "id": "bl-1797277256379-35rnh",
+      "brand": "St",
+      "name": "Глазурь",
+      "material": "Глина",
+      "form": "Классическая",
+      "mount": "Уплотнитель",
+      "capacity": 0,
+      "price": 0,
+      "popular": false,
+      "kaloud": false,
+      "description": "",
+      "tone": "#8a6a52",
+      "images": [
+        "images/bowls/st_glazur(1).webp",
+        "images/bowls/st_glazur.webp"
+      ],
+      "image": "images/bowls/st_glazur(1).webp"
     }
   ]
 };
