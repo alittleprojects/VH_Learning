@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-14T19:41:03.171Z",
+    "updatedAt": "2026-12-14T19:47:30.005Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -1886,7 +1886,7 @@ window.CATALOG_DATA = {
       "model": "Argus A",
       "type": "Pod",
       "price": 0,
-      "description": "",
+      "description": "Аккумулятор: 1100 мАч\nМощность до 30 Вт",
       "popular": false,
       "image": "images/devices/VooPoo/argus_a-converted.webp",
       "coils": [
