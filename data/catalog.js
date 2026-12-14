@@ -1,7 +1,7 @@
 window.CATALOG_DATA = {
   "meta": {
     "title": "VapeAcademy Catalog",
-    "updatedAt": "2026-12-14T19:47:30.005Z",
+    "updatedAt": "2026-12-14T19:50:56.792Z",
     "note": "Демо-база. Проверьте совместимость и цены под ваш ассортимент.",
     "hookahSeeded": true
   },
@@ -2648,7 +2648,7 @@ window.CATALOG_DATA = {
       "model": "Argus G2 Mini",
       "type": "Pod",
       "price": 0,
-      "description": "",
+      "description": "Аккумулятор: 1200 мАч\nМощность: до 30 Вт",
       "popular": false,
       "image": "images/devices/VooPoo/argus_g2_mini.webp",
       "coils": [
@@ -2869,7 +2869,7 @@ window.CATALOG_DATA = {
       "model": "Argus E40",
       "type": "Pod",
       "price": 0,
-      "description": "",
+      "description": "Аккумулятор: 1800 мАч\nМощность: до 40 Вт\nАктивация: от затяжки или кнопкой Fire",
       "popular": false,
       "image": "images/devices/VooPoo/argus_e40.webp",
       "coils": [
